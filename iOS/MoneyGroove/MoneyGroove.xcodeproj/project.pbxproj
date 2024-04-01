@@ -13,6 +13,15 @@
 		AE4929CF2AED8FFA00CD180E /* MoneyGrooveWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE4929CE2AED8FFA00CD180E /* MoneyGrooveWidget.swift */; };
 		AE4929D12AED8FFB00CD180E /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AE4929D02AED8FFB00CD180E /* Assets.xcassets */; };
 		AE4929D52AED8FFB00CD180E /* MoneyGrooveWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = AE4929C52AED8FFA00CD180E /* MoneyGrooveWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		AE9E60D92BB73DF000185D04 /* Expected.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE9E60D82BB73DF000185D04 /* Expected.swift */; };
+		AE9E60DB2BB740E200185D04 /* Misc.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE9E60DA2BB740E200185D04 /* Misc.swift */; };
+		AE9E60DD2BB8834C00185D04 /* Misc.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE9E60DA2BB740E200185D04 /* Misc.swift */; };
+		AE9E60DE2BB883BB00185D04 /* Expected.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE9E60D82BB73DF000185D04 /* Expected.swift */; };
+		AEC9F75B2BB9ABAF00372034 /* CloudStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEC9F75A2BB9ABAF00372034 /* CloudStorage.swift */; };
+		AEC9F75D2BB9ABC300372034 /* CloudStorageSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEC9F75C2BB9ABC300372034 /* CloudStorageSync.swift */; };
+		AEC9F75F2BB9AC0300372034 /* LICENSE in Resources */ = {isa = PBXBuildFile; fileRef = AEC9F75E2BB9AC0300372034 /* LICENSE */; };
+		AEC9F7602BB9AD5B00372034 /* CloudStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEC9F75A2BB9ABAF00372034 /* CloudStorage.swift */; };
+		AEC9F7612BB9AD5E00372034 /* CloudStorageSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEC9F75C2BB9ABC300372034 /* CloudStorageSync.swift */; };
 		AEE1938B2AEA40C4009572A5 /* MoneyGrooveApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEE1938A2AEA40C4009572A5 /* MoneyGrooveApp.swift */; };
 		AEE1938D2AEA40C4009572A5 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEE1938C2AEA40C4009572A5 /* ContentView.swift */; };
 		AEE1938F2AEA40C5009572A5 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AEE1938E2AEA40C5009572A5 /* Assets.xcassets */; };
@@ -53,6 +62,12 @@
 		AE4929D22AED8FFB00CD180E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		AE4929DA2AED9DDA00CD180E /* MoneyGroove.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MoneyGroove.entitlements; sourceTree = "<group>"; };
 		AE4929DB2AED9E4D00CD180E /* MoneyGrooveWidgetExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MoneyGrooveWidgetExtension.entitlements; sourceTree = "<group>"; };
+		AE9E60D82BB73DF000185D04 /* Expected.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Expected.swift; sourceTree = "<group>"; };
+		AE9E60DA2BB740E200185D04 /* Misc.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Misc.swift; sourceTree = "<group>"; };
+		AE9E60E12BB8A89000185D04 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		AEC9F75A2BB9ABAF00372034 /* CloudStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudStorage.swift; sourceTree = "<group>"; };
+		AEC9F75C2BB9ABC300372034 /* CloudStorageSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudStorageSync.swift; sourceTree = "<group>"; };
+		AEC9F75E2BB9AC0300372034 /* LICENSE */ = {isa = PBXFileReference; lastKnownFileType = text; path = LICENSE; sourceTree = "<group>"; };
 		AEE193872AEA40C4009572A5 /* MoneyGroove.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MoneyGroove.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AEE1938A2AEA40C4009572A5 /* MoneyGrooveApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoneyGrooveApp.swift; sourceTree = "<group>"; };
 		AEE1938C2AEA40C4009572A5 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -103,6 +118,7 @@
 		AEE1937E2AEA40C4009572A5 = {
 			isa = PBXGroup;
 			children = (
+				AEC9F75E2BB9AC0300372034 /* LICENSE */,
 				AE4929DB2AED9E4D00CD180E /* MoneyGrooveWidgetExtension.entitlements */,
 				AEE193892AEA40C4009572A5 /* MoneyGroove */,
 				AE4929CB2AED8FFA00CD180E /* MoneyGrooveWidget */,
@@ -123,11 +139,16 @@
 		AEE193892AEA40C4009572A5 /* MoneyGroove */ = {
 			isa = PBXGroup;
 			children = (
+				AE9E60E12BB8A89000185D04 /* Info.plist */,
 				AE4929DA2AED9DDA00CD180E /* MoneyGroove.entitlements */,
 				AEE1938A2AEA40C4009572A5 /* MoneyGrooveApp.swift */,
 				AEE1938C2AEA40C4009572A5 /* ContentView.swift */,
+				AE9E60D82BB73DF000185D04 /* Expected.swift */,
 				AEE1938E2AEA40C5009572A5 /* Assets.xcassets */,
 				AEE193902AEA40C5009572A5 /* Preview Content */,
+				AE9E60DA2BB740E200185D04 /* Misc.swift */,
+				AEC9F75A2BB9ABAF00372034 /* CloudStorage.swift */,
+				AEC9F75C2BB9ABC300372034 /* CloudStorageSync.swift */,
 			);
 			path = MoneyGroove;
 			sourceTree = "<group>";
@@ -156,6 +177,8 @@
 			dependencies = (
 			);
 			name = MoneyGrooveWidgetExtension;
+			packageProductDependencies = (
+			);
 			productName = MoneyGrooveWidgetExtension;
 			productReference = AE4929C52AED8FFA00CD180E /* MoneyGrooveWidgetExtension.appex */;
 			productType = "com.apple.product-type.app-extension";
@@ -175,6 +198,8 @@
 				AE4929D42AED8FFB00CD180E /* PBXTargetDependency */,
 			);
 			name = MoneyGroove;
+			packageProductDependencies = (
+			);
 			productName = MoneyGroove;
 			productReference = AEE193872AEA40C4009572A5 /* MoneyGroove.app */;
 			productType = "com.apple.product-type.application";
@@ -206,6 +231,8 @@
 				Base,
 			);
 			mainGroup = AEE1937E2AEA40C4009572A5;
+			packageReferences = (
+			);
 			productRefGroup = AEE193882AEA40C4009572A5 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -229,6 +256,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AEC9F75F2BB9AC0300372034 /* LICENSE in Resources */,
 				AEE193922AEA40C5009572A5 /* Preview Assets.xcassets in Resources */,
 				AEE1938F2AEA40C5009572A5 /* Assets.xcassets in Resources */,
 			);
@@ -241,8 +269,12 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AEC9F7602BB9AD5B00372034 /* CloudStorage.swift in Sources */,
+				AE9E60DD2BB8834C00185D04 /* Misc.swift in Sources */,
+				AEC9F7612BB9AD5E00372034 /* CloudStorageSync.swift in Sources */,
 				AE4929CF2AED8FFA00CD180E /* MoneyGrooveWidget.swift in Sources */,
 				AE4929CD2AED8FFA00CD180E /* MoneyGrooveWidgetBundle.swift in Sources */,
+				AE9E60DE2BB883BB00185D04 /* Expected.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -250,6 +282,10 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AEC9F75B2BB9ABAF00372034 /* CloudStorage.swift in Sources */,
+				AE9E60D92BB73DF000185D04 /* Expected.swift in Sources */,
+				AEC9F75D2BB9ABC300372034 /* CloudStorageSync.swift in Sources */,
+				AE9E60DB2BB740E200185D04 /* Misc.swift in Sources */,
 				AEE1938D2AEA40C4009572A5 /* ContentView.swift in Sources */,
 				AEE1938B2AEA40C4009572A5 /* MoneyGrooveApp.swift in Sources */,
 			);
@@ -285,7 +321,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = net.kodare.MoneyGroove.MoneyGrooveWidget;
+				PRODUCT_BUNDLE_IDENTIFIER = net.kodare.MoneyGroove.MoneyGrooveWidgetExtension;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -313,7 +349,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = net.kodare.MoneyGroove.MoneyGrooveWidget;
+				PRODUCT_BUNDLE_IDENTIFIER = net.kodare.MoneyGroove.MoneyGrooveWidgetExtension;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -454,6 +490,7 @@
 				DEVELOPMENT_TEAM = B6FVY827P9;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = MoneyGroove/Info.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -486,6 +523,7 @@
 				DEVELOPMENT_TEAM = B6FVY827P9;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = MoneyGroove/Info.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
