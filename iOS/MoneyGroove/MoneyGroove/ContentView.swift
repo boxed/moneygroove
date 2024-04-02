@@ -3,10 +3,9 @@ import Combine
 import Foundation
 import Charts
 
+
 struct ContentView: View {
-    @CloudStorage("expectedIncomes") var expectedIncomes: [ExpectedLine] = []
-    @CloudStorage("expectedExpenses") var expectedExpenses: [ExpectedLine] = []
-    @CloudStorage("saveTarget") var saveTarget: Int = 0
+    @State var userConfig: UserConfig = UserConfig()
 
     @State var showSettings = false
 
@@ -29,7 +28,7 @@ struct ContentView: View {
             List {
                 if showSettings {
                     Text("Income").font(.title)
-                    ForEach($expectedIncomes) { expense in
+                    ForEach($userConfig.expectedIncomes) { expense in
                         HStack {
                             TextField("Name", text: expense.name)
                             TextField("Amount", text: expense.amountRaw).keyboardType(.numberPad).multilineTextAlignment(.trailing)
@@ -37,13 +36,13 @@ struct ContentView: View {
                         }
                     }
                     Button(action: {
-                        expectedIncomes.append(ExpectedLine())
+                        userConfig.expectedIncomes.append(ExpectedLine())
                     }) {
                         Text("Add line").foregroundColor(.blue)
                     }.padding(EdgeInsets(top: 5, leading: 0, bottom: 15, trailing: 0))
                     
                     Text("Expenses").font(.title)
-                    ForEach($expectedExpenses) { expense in
+                    ForEach($userConfig.expectedExpenses) { expense in
                         HStack {
                             TextField("Name", text: expense.name)
                             TextField("Amount", text: expense.amountRaw).keyboardType(.numberPad).multilineTextAlignment(.trailing)
@@ -51,19 +50,19 @@ struct ContentView: View {
                         }
                     }
                     Button(action: {
-                        expectedExpenses.append(ExpectedLine())
+                        userConfig.expectedExpenses.append(ExpectedLine())
                     }) {
                         Text("Add line").foregroundColor(.blue)
                     }.padding(EdgeInsets(top: 5, leading: 0, bottom: 15, trailing: 0))
                     
                     HStack {
                         Text("Save target").font(.title)
-                        TextField("money", value: $saveTarget, formatter: NumberFormatter()).keyboardType(.numberPad).multilineTextAlignment(.trailing)
+                        TextField("money", value: $userConfig.saveTarget, formatter: NumberFormatter()).keyboardType(.numberPad).multilineTextAlignment(.trailing)
                     }
                 }
                 Spacer()
 
-                let points = buildPoints()
+                let points = buildExpectedPoints(userConfig)
                 let dateById: [Int: Int] = points.reduce(into: [:]) { dict, p in
                     dict[p.id] = p.date
                 }
@@ -94,6 +93,7 @@ struct ContentView: View {
             
                 let today = Date()
                 let todaysDate = today.day
+                let id = points.filter { $0.date == todaysDate }[0].id
 
                 ScrollViewReader { proxy in
                     ScrollView (.horizontal) {
@@ -103,38 +103,56 @@ struct ContentView: View {
                                 .foregroundColor(p.date == todaysDate ? .green : .white)
                                 .font(p.date == todaysDate ? .title : .title2)
                                 .padding(EdgeInsets(top: 0, leading: 10, bottom: 0, trailing: 10))
-                                .id(p.date)
+                                .id(p.id)
                             }
                             .scrollTargetLayout()
                         }
                     }
                     .onAppear() {
-                        proxy.scrollTo(todaysDate, anchor: .center)
+                        proxy.scrollTo(id, anchor: .center)
                     }
                 }
             }
             .listStyle(.plain)
         }
+        .onAppear() {
+            do {
+                let s = NSUbiquitousKeyValueStore.default.string(forKey: "userConfig") ?? ""
+                userConfig = try JSONDecoder().decode(UserConfig.self, from: s.data(using: .utf8)!)
+            }
+            catch {
+                NSLog("error loading")
+            }
+        }
+        .onChange(of: userConfig, initial: false) { old, new in
+            do {
+                let data = try JSONEncoder().encode(new)
+                let s = String(data: data, encoding: .utf8)!
+                NSUbiquitousKeyValueStore.default.set(s, forKey: "userConfig")
+                userDefaults.set(s, forKey: "userConfig")
+            }
+            catch {
+                NSLog("error storing")
+            }
+        }
     }
-
-    func buildPoints() -> [ExpectedPoint] {
-        return buildExpectedPoints(
-            incomes: expectedIncomes,
-            expenses: expectedExpenses,
-            targetSavings: saveTarget
-        )
+    
+    var test: some View {
+        Text("")
     }
 }
 
 #Preview {
     ContentView(
-        expectedIncomes: [
-            ExpectedLine(name: "salary", amountRaw: "24000", dateRaw: "25"),
-        ],
-        expectedExpenses: [
-            ExpectedLine(name: "rent", amountRaw: "4000", dateRaw: "30"),
-            ExpectedLine(name: "electricity", amountRaw: "4000", dateRaw: "5"),
-        ],
-        saveTarget: 4000
+        userConfig: UserConfig(
+            expectedIncomes: [
+                ExpectedLine(name: "salary", amountRaw: "24000", dateRaw: "25"),
+            ],
+            expectedExpenses: [
+                ExpectedLine(name: "rent", amountRaw: "4000", dateRaw: "30"),
+                ExpectedLine(name: "electricity", amountRaw: "4000", dateRaw: "5"),
+            ],
+            saveTarget: 4000
+        )
     )
 }

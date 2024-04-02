@@ -19,8 +19,8 @@ func parseDate(_ x: String) -> Int? {
     return nil
 }
 
-struct ExpectedLine: Codable, Identifiable {
-    var id: UUID = UUID()
+public struct ExpectedLine: Codable, Identifiable {
+    public var id: UUID = UUID()
     
     var name: String = ""
     var amountRaw: String = ""
@@ -86,5 +86,25 @@ extension Date {
             let components = Calendar.current.dateComponents([.day], from: tomorrow)
             return components.day!
         }
+    }
+}
+
+extension Array: RawRepresentable where Element: Codable {
+    public init?(rawValue: String) {
+        guard let data = rawValue.data(using: .utf8),
+              let result = try? JSONDecoder().decode([Element].self, from: data)
+        else {
+            return nil
+        }
+        self = result
+    }
+
+    public var rawValue: String {
+        guard let data = try? JSONEncoder().encode(self),
+              let result = String(data: data, encoding: .utf8)
+        else {
+            return "[]"
+        }
+        return result
     }
 }

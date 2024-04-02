@@ -12,6 +12,8 @@ import Combine
 import UIKit
 #endif
 
+let userDefaults = UserDefaults(suiteName: "group.moneygroove")!
+
 public class CloudStorageSync: ObservableObject {
     public static let shared = CloudStorageSync()
 
@@ -30,6 +32,10 @@ public class CloudStorageSync: ObservableObject {
             name: NSUbiquitousKeyValueStore.didChangeExternallyNotification,
             object: nil)
         ubiquitousKvs.synchronize()
+        
+        for (k, v) in ubiquitousKvs.dictionaryRepresentation {
+            userDefaults.set(v, forKey: k)
+        }
 
         #if canImport(UIKit) && !os(watchOS)
         NotificationCenter.default.addObserver(
@@ -106,10 +112,12 @@ extension CloudStorageSync {
 
     public func set(_ object: Any?, for key: String) {
         ubiquitousKvs.set(object, forKey: key)
+        userDefaults.set(object, forKey: key)
     }
 
     public func remove(for key: String) {
         ubiquitousKvs.removeObject(forKey: key)
+        userDefaults.removeObject(forKey: key)
     }
 
     public func string(for key: String) -> String? {
@@ -152,49 +160,57 @@ extension CloudStorageSync {
         return ubiquitousKvs.bool(forKey: key)
     }
 
-
     public func set(_ value: String?, for key: String) {
         ubiquitousKvs.set(value, forKey: key)
+        userDefaults.set(value, forKey: key)
         status = Status(date: Date(), source: .localChange, keys: [key])
     }
 
     public func set(_ value: URL?, for key: String) {
         ubiquitousKvs.set(value?.absoluteString, forKey: key)
+        userDefaults.set(value?.absoluteString, forKey: key)
         status = Status(date: Date(), source: .localChange, keys: [key])
     }
 
     public func set(_ value: Data?, for key: String) {
         ubiquitousKvs.set(value, forKey: key)
+        userDefaults.set(value, forKey: key)
         status = Status(date: Date(), source: .localChange, keys: [key])
     }
 
     public func set(_ value: [Any]?, for key: String) {
         ubiquitousKvs.set(value, forKey: key)
+        userDefaults.set(value, forKey: key)
         status = Status(date: Date(), source: .localChange, keys: [key])
     }
 
     public func set(_ value: [String : Any]?, for key: String) {
         ubiquitousKvs.set(value, forKey: key)
+        userDefaults.set(value, forKey: key)
         status = Status(date: Date(), source: .localChange, keys: [key])
     }
 
     public func set(_ value: Int?, for key: String) {
         ubiquitousKvs.set(value, forKey: key)
+        userDefaults.set(value, forKey: key)
         status = Status(date: Date(), source: .localChange, keys: [key])
     }
 
     public func set(_ value: Int64?, for key: String) {
         ubiquitousKvs.set(value, forKey: key)
+        userDefaults.set(value, forKey: key)
         status = Status(date: Date(), source: .localChange, keys: [key])
     }
 
     public func set(_ value: Double?, for key: String) {
         ubiquitousKvs.set(value, forKey: key)
+        userDefaults.set(value, forKey: key)
         status = Status(date: Date(), source: .localChange, keys: [key])
     }
 
     public func set(_ value: Bool?, for key: String) {
         ubiquitousKvs.set(value, forKey: key)
+        userDefaults.set(value, forKey: key)
         status = Status(date: Date(), source: .localChange, keys: [key])
     }
 }

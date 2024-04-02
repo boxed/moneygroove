@@ -4,65 +4,57 @@ import SwiftUI
 
 struct Provider: TimelineProvider {
     func placeholder(in context: Context) -> SimpleEntry {
-        SimpleEntry(date: Date(), amount: nil, amountTomorrow: nil)
+        SimpleEntry(date: Date(), userConfig: nil)
     }
 
     func getSnapshot(in context: Context, completion: @escaping (SimpleEntry) -> ()) {
-        let entry = SimpleEntry(date: Date(), amount: nil, amountTomorrow: nil)
+        let entry = SimpleEntry(date: Date(), userConfig: nil)
         completion(entry)
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<Entry>) -> ()) {
         Task {
-            let timeline = Timeline(
-                entries: [SimpleEntry(date: Date(), amount: 1, amountTomorrow: 2)],
-                policy: .atEnd)
             
-            let result = NSUbiquitousKeyValueStore.default.synchronize()
-            if !result {
-                NSLog("sync failed")
+            do {
+                let s = userDefaults.string(forKey: "userConfig") ?? ""
+                let userConfig = try JSONDecoder().decode(UserConfig.self, from: s.data(using: .utf8)!)
+                let timeline = Timeline(
+                    entries: [SimpleEntry(date: Date(), userConfig: userConfig)],
+                    policy: .atEnd)
+                completion(timeline)
             }
-            completion(timeline)
+            catch {
+                NSLog("error loading")
+            }
+            
         }
     }
 }
 
 struct SimpleEntry: TimelineEntry {
     var date: Date
-    let amount: Int?
-    let amountTomorrow: Int?
+    let userConfig: UserConfig?
 }
+
 
 struct MoneyGrooveWidgetEntryView : View {
     var entry: Provider.Entry
-    
-    @CloudStorage("expectedIncomes") var expectedIncomes: [ExpectedLine] = []
-    @CloudStorage("expectedExpenses") var expectedExpenses: [ExpectedLine] = []
-    @CloudStorage("saveTarget") var saveTarget: Int = 0
-
 
     var body: some View {
-        VStack {
-            let points = buildPoints()
-            let today = Date()
-            let todaysDate = today.day
-            let tomorrowsDate = today.dayTomorrow
-            
-            let expectedToday = (points.filter() { $0.date == todaysDate })[0]
-            let expectedTomorrow = (points.filter() { $0.date == tomorrowsDate })[0]
-            
-            Text("\(expectedToday.benchmark)").font(.system(size: 30))
-            Text("\(expectedTomorrow.benchmark)").font(.system(size: 20))
-            Text("test")
+        if let userConfig = entry.userConfig {
+            VStack {
+                let points = buildExpectedPoints(userConfig)
+                let today = Date()
+                let todaysDate = today.day
+                let tomorrowsDate = today.dayTomorrow
+                
+                let expectedToday = (points.filter() { $0.date == todaysDate })[0]
+                let expectedTomorrow = (points.filter() { $0.date == tomorrowsDate })[0]
+                
+                Text("\(expectedToday.benchmark)").font(.system(size: 30))
+                Text("\(expectedTomorrow.benchmark)").font(.system(size: 20))
+            }
         }
-    }
-
-    func buildPoints() -> [ExpectedPoint] {
-        return buildExpectedPoints(
-            incomes: expectedIncomes,
-            expenses: expectedExpenses,
-            targetSavings: saveTarget
-        )
     }
 }
 
@@ -88,5 +80,14 @@ struct MoneyGrooveWidget: Widget {
 #Preview(as: .systemSmall) {
     MoneyGrooveWidget()
 } timeline: {
-    SimpleEntry(date: .now, amount: 31234, amountTomorrow: 30134)
+    SimpleEntry(date: .now, userConfig: UserConfig(
+        expectedIncomes: [
+            ExpectedLine(name: "salary", amountRaw: "24000", dateRaw: "25"),
+        ],
+        expectedExpenses: [
+            ExpectedLine(name: "rent", amountRaw: "4000", dateRaw: "30"),
+            ExpectedLine(name: "electricity", amountRaw: "4000", dateRaw: "5"),
+        ],
+        saveTarget: 4000
+    ))
 }

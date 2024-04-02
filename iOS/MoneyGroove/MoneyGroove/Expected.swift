@@ -1,5 +1,16 @@
 import Foundation
 
+
+struct UserConfig : Codable, Equatable {
+    static func == (lhs: UserConfig, rhs: UserConfig) -> Bool {
+        return lhs.saveTarget == rhs.saveTarget && lhs.expectedIncomes == rhs.expectedIncomes && lhs.expectedExpenses == rhs.expectedExpenses
+    }
+    
+    var expectedIncomes: [ExpectedLine] = []
+    var expectedExpenses: [ExpectedLine] = []
+    var saveTarget: Int = 0
+}
+
 struct ExpectedPoint: Identifiable {
     var id: Int
     
@@ -22,14 +33,14 @@ func currentMonthLength() -> Int {
     return range.count
 }
 
-func buildExpectedPoints(incomes: [ExpectedLine], expenses: [ExpectedLine], targetSavings: Int) -> [ExpectedPoint] {
-    let validIncomes = incomes.filter() { $0.isValid }
-    let validExpenses = expenses.filter() { $0.isValid }
+func buildExpectedPoints(_ d: UserConfig) -> [ExpectedPoint] {
+    let validIncomes = d.expectedIncomes.filter() { $0.isValid }
+    let validExpenses = d.expectedExpenses.filter() { $0.isValid }
 
     let sumIncome = validIncomes.reduce(0) { $0 + $1.amount }
     let sumExpenses = validExpenses.reduce(0) { $0 + $1.amount }
     let endOfMonth = Date().day <= 25 ? previousMonthLength() : currentMonthLength()
-    let afterExpectedExpenses = sumIncome - sumExpenses - targetSavings
+    let afterExpectedExpenses = sumIncome - sumExpenses - d.saveTarget
     let perDay = max(Double(afterExpectedExpenses) / Double(endOfMonth), 0)
         
     var dates = [Int]()

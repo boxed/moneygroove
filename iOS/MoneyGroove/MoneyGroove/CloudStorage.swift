@@ -145,14 +145,14 @@ extension CloudStorage where Value: RawRepresentable, Value.RawValue == Int {
     }
 }
 
-extension CloudStorage where Value: RawRepresentable, Value.RawValue == String {
-    public init(wrappedValue: Value, _ key: String) {
-        self.init(
-            keyName: key,
-            syncGet: { sync.string(for: key).flatMap(Value.init) ?? wrappedValue },
-            syncSet: { newValue in sync.set(newValue.rawValue, for: key) })
-    }
-}
+//extension CloudStorage where Value: RawRepresentable, Value.RawValue == String {
+//    public init(wrappedValue: Value, _ key: String) {
+//        self.init(
+//            keyName: key,
+//            syncGet: { sync.string(for: key).flatMap(Value.init) ?? wrappedValue },
+//            syncSet: { newValue in sync.set(newValue.rawValue, for: key) })
+//    }
+//}
 
 extension CloudStorage where Value == Bool? {
     public init(_ key: String) {
