@@ -17,11 +17,7 @@
 		AE9E60DB2BB740E200185D04 /* Misc.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE9E60DA2BB740E200185D04 /* Misc.swift */; };
 		AE9E60DD2BB8834C00185D04 /* Misc.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE9E60DA2BB740E200185D04 /* Misc.swift */; };
 		AE9E60DE2BB883BB00185D04 /* Expected.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE9E60D82BB73DF000185D04 /* Expected.swift */; };
-		AEC9F75B2BB9ABAF00372034 /* CloudStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEC9F75A2BB9ABAF00372034 /* CloudStorage.swift */; };
-		AEC9F75D2BB9ABC300372034 /* CloudStorageSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEC9F75C2BB9ABC300372034 /* CloudStorageSync.swift */; };
 		AEC9F75F2BB9AC0300372034 /* LICENSE in Resources */ = {isa = PBXBuildFile; fileRef = AEC9F75E2BB9AC0300372034 /* LICENSE */; };
-		AEC9F7602BB9AD5B00372034 /* CloudStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEC9F75A2BB9ABAF00372034 /* CloudStorage.swift */; };
-		AEC9F7612BB9AD5E00372034 /* CloudStorageSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEC9F75C2BB9ABC300372034 /* CloudStorageSync.swift */; };
 		AEE1938B2AEA40C4009572A5 /* MoneyGrooveApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEE1938A2AEA40C4009572A5 /* MoneyGrooveApp.swift */; };
 		AEE1938D2AEA40C4009572A5 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEE1938C2AEA40C4009572A5 /* ContentView.swift */; };
 		AEE1938F2AEA40C5009572A5 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AEE1938E2AEA40C5009572A5 /* Assets.xcassets */; };
@@ -65,8 +61,6 @@
 		AE9E60D82BB73DF000185D04 /* Expected.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Expected.swift; sourceTree = "<group>"; };
 		AE9E60DA2BB740E200185D04 /* Misc.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Misc.swift; sourceTree = "<group>"; };
 		AE9E60E12BB8A89000185D04 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
-		AEC9F75A2BB9ABAF00372034 /* CloudStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudStorage.swift; sourceTree = "<group>"; };
-		AEC9F75C2BB9ABC300372034 /* CloudStorageSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudStorageSync.swift; sourceTree = "<group>"; };
 		AEC9F75E2BB9AC0300372034 /* LICENSE */ = {isa = PBXFileReference; lastKnownFileType = text; path = LICENSE; sourceTree = "<group>"; };
 		AEE193872AEA40C4009572A5 /* MoneyGroove.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MoneyGroove.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AEE1938A2AEA40C4009572A5 /* MoneyGrooveApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoneyGrooveApp.swift; sourceTree = "<group>"; };
@@ -147,8 +141,6 @@
 				AEE1938E2AEA40C5009572A5 /* Assets.xcassets */,
 				AEE193902AEA40C5009572A5 /* Preview Content */,
 				AE9E60DA2BB740E200185D04 /* Misc.swift */,
-				AEC9F75A2BB9ABAF00372034 /* CloudStorage.swift */,
-				AEC9F75C2BB9ABC300372034 /* CloudStorageSync.swift */,
 			);
 			path = MoneyGroove;
 			sourceTree = "<group>";
@@ -269,9 +261,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				AEC9F7602BB9AD5B00372034 /* CloudStorage.swift in Sources */,
 				AE9E60DD2BB8834C00185D04 /* Misc.swift in Sources */,
-				AEC9F7612BB9AD5E00372034 /* CloudStorageSync.swift in Sources */,
 				AE4929CF2AED8FFA00CD180E /* MoneyGrooveWidget.swift in Sources */,
 				AE4929CD2AED8FFA00CD180E /* MoneyGrooveWidgetBundle.swift in Sources */,
 				AE9E60DE2BB883BB00185D04 /* Expected.swift in Sources */,
@@ -282,9 +272,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				AEC9F75B2BB9ABAF00372034 /* CloudStorage.swift in Sources */,
 				AE9E60D92BB73DF000185D04 /* Expected.swift in Sources */,
-				AEC9F75D2BB9ABC300372034 /* CloudStorageSync.swift in Sources */,
 				AE9E60DB2BB740E200185D04 /* Misc.swift in Sources */,
 				AEE1938D2AEA40C4009572A5 /* ContentView.swift in Sources */,
 				AEE1938B2AEA40C4009572A5 /* MoneyGrooveApp.swift in Sources */,

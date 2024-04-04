@@ -5,6 +5,13 @@ let todayColor = Color.yellow
 let secondaryColor = Color.teal
 
 let store = NSUbiquitousKeyValueStore.default
+let userDefaults = UserDefaults(suiteName: "group.moneygroove")!
+
+extension UIApplication {
+    func endEditing() {
+        sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+    }
+}
 
 struct TotalData: Codable {
     var expectedIncomes: [ExpectedLine] = []
@@ -22,7 +29,7 @@ func parseDate(_ x: String) -> Int? {
     return nil
 }
 
-public struct ExpectedLine: Codable, Identifiable {
+public struct ExpectedLine: Codable, Identifiable, Equatable {
     public var id: UUID = UUID()
     
     var name: String = ""
@@ -43,33 +50,6 @@ public struct ExpectedLine: Codable, Identifiable {
         get {
             return Int(dateRaw) != nil && Int(amountRaw) != nil
         }
-    }
-}
-
-private let sync = CloudStorageSync.shared
-
-extension CloudStorage where Value: Codable {
-    public init(wrappedValue: Value, _ key: String) {
-        func syncGet() -> Value {
-            guard let data = sync.data(for: key) else { return wrappedValue }
-            do {
-                let decoder = PropertyListDecoder()
-                let value = try decoder.decode(Value.self, from: data)
-                return value
-            } catch {
-                return wrappedValue
-            }
-        }
-        func syncSet(_ newValue: Value) {
-            do {
-                let encoder = PropertyListEncoder()
-                let data = try encoder.encode(newValue)
-                sync.set(data, for: key)
-            } catch {
-                assertionFailure("\(error)")
-            }
-        }
-        self.init(keyName: key, syncGet: syncGet, syncSet: syncSet)
     }
 }
 

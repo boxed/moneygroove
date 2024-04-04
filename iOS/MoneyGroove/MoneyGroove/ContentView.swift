@@ -7,65 +7,15 @@ import Charts
 struct ContentView: View {
     @State var timer = Timer.publish(every: 60 * 5, on: .main, in: .common).autoconnect()
     @State var userConfig: UserConfig = UserConfig()
-    @State var showSettings = false
     @State var currentDay = Date().day
 
     var body: some View {
         VStack {
-            ZStack {
-                Text("Money groove").font(.largeTitle)
-                HStack {
-                    Spacer()
-                    Button(action: {
-                        withAnimation {
-                            showSettings.toggle()
-                        }
-                    }) {
-                        Image(systemName: "gear")
-                        .scaleEffect(CGSize(width: 1.3, height: 1.3))
-                        .padding()
-                    }
-                    .foregroundColor(secondaryColor)
-                }
-            }
+            Text("Money groove").font(.largeTitle)
             
             List {
-                if showSettings {
-                    Text("Income").font(.title)
-                    ForEach($userConfig.expectedIncomes) { expense in
-                        HStack {
-                            TextField("Name", text: expense.name)
-                            TextField("Amount", text: expense.amountRaw).keyboardType(.numberPad).multilineTextAlignment(.trailing)
-                            TextField("Date", text: expense.dateRaw).keyboardType(.numberPad).multilineTextAlignment(.trailing)
-                        }
-                    }
-                    Button(action: {
-                        userConfig.expectedIncomes.append(ExpectedLine())
-                    }) {
-                        Text("Add line").foregroundColor(secondaryColor)
-                    }.padding(EdgeInsets(top: 5, leading: 0, bottom: 15, trailing: 0))
-                    
-                    Text("Expenses").font(.title)
-                    ForEach($userConfig.expectedExpenses) { expense in
-                        HStack {
-                            TextField("Name", text: expense.name)
-                            TextField("Amount", text: expense.amountRaw).keyboardType(.numberPad).multilineTextAlignment(.trailing)
-                            TextField("Date", text: expense.dateRaw).keyboardType(.numberPad).multilineTextAlignment(.trailing)
-                        }
-                    }
-                    Button(action: {
-                        userConfig.expectedExpenses.append(ExpectedLine())
-                    }) {
-                        Text("Add line").foregroundColor(secondaryColor)
-                    }.padding(EdgeInsets(top: 5, leading: 0, bottom: 15, trailing: 0))
-                    
-                    HStack {
-                        Text("Save target").font(.title)
-                        TextField("money", value: $userConfig.saveTarget, formatter: NumberFormatter()).keyboardType(.numberPad).multilineTextAlignment(.trailing)
-                    }
-                }
                 Spacer()
-                
+
                 let points = buildExpectedPoints(userConfig)
                 let dateById: [Int: Int] = points.reduce(into: [:]) { dict, p in
                     dict[p.id] = p.date
@@ -99,7 +49,7 @@ struct ContentView: View {
                     "today": todayColor,
                     "": secondaryColor
                 ])
-                
+                                
                 let id = points.filter { $0.date == currentDay }[0].id
                 
                 ScrollViewReader { proxy in
@@ -120,6 +70,49 @@ struct ContentView: View {
                         proxy.scrollTo(id, anchor: .center)
                     }
                 }
+                
+                Spacer()
+                
+                HStack {
+                    Text("Save target").font(.title)
+                    TextField("money", value: $userConfig.saveTarget, formatter: NumberFormatter()).keyboardType(.numberPad).multilineTextAlignment(.trailing)
+                }
+
+                HStack {
+                    Text("Save target this month").foregroundColor(.gray)
+                    TextField("\($userConfig.saveTarget.wrappedValue)", value: $userConfig.saveTargetThisMonth, formatter: NumberFormatter()).keyboardType(.numberPad).multilineTextAlignment(.trailing)
+                }.padding(EdgeInsets(top: 5, leading: 0, bottom: 15, trailing: 0))
+
+                
+                Text("Income").font(.title)
+                ForEach($userConfig.expectedIncomes) { expense in
+                    HStack {
+                        TextField("Name", text: expense.name) {
+                            UIApplication.shared.endEditing()
+                        }
+                        TextField("Amount", text: expense.amountRaw).keyboardType(.numberPad).multilineTextAlignment(.trailing)
+                        TextField("Date", text: expense.dateRaw).keyboardType(.numberPad).multilineTextAlignment(.trailing)
+                    }
+                }
+                Button(action: {
+                    userConfig.expectedIncomes.append(ExpectedLine())
+                }) {
+                    Text("Add line").foregroundColor(secondaryColor)
+                }.padding(EdgeInsets(top: 5, leading: 0, bottom: 15, trailing: 0))
+                
+                Text("Expenses").font(.title)
+                ForEach($userConfig.expectedExpenses) { expense in
+                    HStack {
+                        TextField("Name", text: expense.name)
+                        TextField("Amount", text: expense.amountRaw).keyboardType(.numberPad).multilineTextAlignment(.trailing)
+                        TextField("Date", text: expense.dateRaw).keyboardType(.numberPad).multilineTextAlignment(.trailing)
+                    }
+                }
+                Button(action: {
+                    userConfig.expectedExpenses.append(ExpectedLine())
+                }) {
+                    Text("Add line").foregroundColor(secondaryColor)
+                }.padding(EdgeInsets(top: 5, leading: 0, bottom: 15, trailing: 0))
             }
             .listStyle(.plain)
         }
@@ -134,10 +127,12 @@ struct ContentView: View {
         }
         .onChange(of: userConfig, initial: false) { old, new in
             do {
-                let data = try JSONEncoder().encode(new)
-                let s = String(data: data, encoding: .utf8)!
-                NSUbiquitousKeyValueStore.default.set(s, forKey: "userConfig")
-                userDefaults.set(s, forKey: "userConfig")
+                if old != new {
+                    let data = try JSONEncoder().encode(new)
+                    let s = String(data: data, encoding: .utf8)!
+                    NSUbiquitousKeyValueStore.default.set(s, forKey: "userConfig")
+                    userDefaults.set(s, forKey: "userConfig")
+                }
             }
             catch {
                 NSLog("error storing")
@@ -164,7 +159,6 @@ struct ContentView: View {
                 ExpectedLine(name: "electricity", amountRaw: "4000", dateRaw: "5"),
             ],
             saveTarget: 4000
-        ),
-        showSettings: true
+        )
     )
 }

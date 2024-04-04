@@ -9,6 +9,7 @@ struct UserConfig : Codable, Equatable {
     var expectedIncomes: [ExpectedLine] = []
     var expectedExpenses: [ExpectedLine] = []
     var saveTarget: Int = 0
+    var saveTargetThisMonth: Int? = nil
 }
 
 struct ExpectedPoint: Identifiable {
