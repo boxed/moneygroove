@@ -116,6 +116,7 @@ struct ContentView: View {
             }
             .listStyle(.plain)
         }
+        .scrollDismissesKeyboard(.interactively)
         .onAppear() {
             do {
                 let s = NSUbiquitousKeyValueStore.default.string(forKey: "userConfig") ?? ""
