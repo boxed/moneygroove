@@ -1,5 +1,8 @@
 import Foundation
+import SwiftUI
 
+let todayColor = Color.yellow
+let secondaryColor = Color.teal
 
 let store = NSUbiquitousKeyValueStore.default
 

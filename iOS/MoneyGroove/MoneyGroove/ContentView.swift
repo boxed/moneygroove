@@ -5,9 +5,10 @@ import Charts
 
 
 struct ContentView: View {
+    @State var timer = Timer.publish(every: 60 * 5, on: .main, in: .common).autoconnect()
     @State var userConfig: UserConfig = UserConfig()
-
     @State var showSettings = false
+    @State var currentDay = Date().day
 
     var body: some View {
         VStack {
@@ -20,11 +21,14 @@ struct ContentView: View {
                             showSettings.toggle()
                         }
                     }) {
-                        Image(systemName: "gear").padding()
+                        Image(systemName: "gear")
+                        .scaleEffect(CGSize(width: 1.3, height: 1.3))
+                        .padding()
                     }
+                    .foregroundColor(secondaryColor)
                 }
             }
-
+            
             List {
                 if showSettings {
                     Text("Income").font(.title)
@@ -38,7 +42,7 @@ struct ContentView: View {
                     Button(action: {
                         userConfig.expectedIncomes.append(ExpectedLine())
                     }) {
-                        Text("Add line").foregroundColor(.blue)
+                        Text("Add line").foregroundColor(secondaryColor)
                     }.padding(EdgeInsets(top: 5, leading: 0, bottom: 15, trailing: 0))
                     
                     Text("Expenses").font(.title)
@@ -52,7 +56,7 @@ struct ContentView: View {
                     Button(action: {
                         userConfig.expectedExpenses.append(ExpectedLine())
                     }) {
-                        Text("Add line").foregroundColor(.blue)
+                        Text("Add line").foregroundColor(secondaryColor)
                     }.padding(EdgeInsets(top: 5, leading: 0, bottom: 15, trailing: 0))
                     
                     HStack {
@@ -61,7 +65,7 @@ struct ContentView: View {
                     }
                 }
                 Spacer()
-
+                
                 let points = buildExpectedPoints(userConfig)
                 let dateById: [Int: Int] = points.reduce(into: [:]) { dict, p in
                     dict[p.id] = p.date
@@ -72,7 +76,8 @@ struct ContentView: View {
                             x: .value("id", p.id),
                             y: .value("benchmark", p.benchmark)
                         )
-                        .foregroundStyle(by: .value("today", p.date == Date().day ? "today" : ""))
+                        .foregroundStyle(by: .value("today", p.date == currentDay ? "today" : ""))
+                        .shadow(color: todayColor, radius: p.date == currentDay ? 2 : 0)
                     }
                 }
                 .chartXAxis {
@@ -90,20 +95,23 @@ struct ContentView: View {
                     AxisMarks(values: .automatic(desiredCount: 0))
                 }
                 .chartLegend(.hidden)
-            
-                let today = Date()
-                let todaysDate = today.day
-                let id = points.filter { $0.date == todaysDate }[0].id
-
+                .chartForegroundStyleScale([
+                    "today": todayColor,
+                    "": secondaryColor
+                ])
+                
+                let id = points.filter { $0.date == currentDay }[0].id
+                
                 ScrollViewReader { proxy in
                     ScrollView (.horizontal) {
                         HStack {
                             ForEach(points) { p in
                                 Text("\(p.benchmark)")
-                                .foregroundColor(p.date == todaysDate ? .green : .white)
-                                .font(p.date == todaysDate ? .title : .title2)
-                                .padding(EdgeInsets(top: 0, leading: 10, bottom: 0, trailing: 10))
-                                .id(p.id)
+                                    .foregroundColor(p.date == currentDay ? todayColor : secondaryColor)
+                                    .font(p.date == currentDay ? .title : .title2)
+                                    .shadow(color: todayColor, radius: p.date == currentDay ? 2 : 0)
+                                    .padding(EdgeInsets(top: 0, leading: 10, bottom: 0, trailing: 10))
+                                    .id(p.id)
                             }
                             .scrollTargetLayout()
                         }
@@ -135,6 +143,9 @@ struct ContentView: View {
                 NSLog("error storing")
             }
         }
+        .onReceive(timer) { _ in
+            currentDay = Date().day
+        }
     }
     
     var test: some View {
@@ -146,13 +157,14 @@ struct ContentView: View {
     ContentView(
         userConfig: UserConfig(
             expectedIncomes: [
-                ExpectedLine(name: "salary", amountRaw: "24000", dateRaw: "25"),
+                ExpectedLine(name: "salary", amountRaw: "24000", dateRaw: "28"),
             ],
             expectedExpenses: [
                 ExpectedLine(name: "rent", amountRaw: "4000", dateRaw: "30"),
                 ExpectedLine(name: "electricity", amountRaw: "4000", dateRaw: "5"),
             ],
             saveTarget: 4000
-        )
+        ),
+        showSettings: true
     )
 }

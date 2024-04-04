@@ -51,8 +51,13 @@ struct MoneyGrooveWidgetEntryView : View {
                 let expectedToday = (points.filter() { $0.date == todaysDate })[0]
                 let expectedTomorrow = (points.filter() { $0.date == tomorrowsDate })[0]
                 
-                Text("\(expectedToday.benchmark)").font(.system(size: 30))
-                Text("\(expectedTomorrow.benchmark)").font(.system(size: 20))
+                Text("\(expectedToday.benchmark)")
+                    .font(.system(size: 30))
+                    .foregroundColor(todayColor)
+                    .shadow(color: todayColor, radius: 2)
+                Text("\(expectedTomorrow.benchmark)")
+                    .font(.system(size: 20))
+                    .foregroundColor(secondaryColor)
             }
         }
     }
