@@ -157,7 +157,7 @@ struct ContentView: View {
     ContentView(
         userConfig: UserConfig(
             expectedIncomes: [
-                ExpectedLine(name: "salary", amountRaw: "24000", dateRaw: "28"),
+                ExpectedLine(name: "salary", amountRaw: "24000", dateRaw: "25"),
             ],
             expectedExpenses: [
                 ExpectedLine(name: "rent", amountRaw: "4000", dateRaw: "30"),

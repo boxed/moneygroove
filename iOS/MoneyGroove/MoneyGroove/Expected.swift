@@ -36,15 +36,24 @@ func currentMonthLength() -> Int {
 func buildExpectedPoints(_ d: UserConfig) -> [ExpectedPoint] {
     let validIncomes = d.expectedIncomes.filter() { $0.isValid }
     let validExpenses = d.expectedExpenses.filter() { $0.isValid }
+    
+    let startOfFinancialMonth = if validIncomes.isEmpty {
+        25
+    }
+    else {
+        (validIncomes.map { $0.date }).min()!
+    }
 
     let sumIncome = validIncomes.reduce(0) { $0 + $1.amount }
     let sumExpenses = validExpenses.reduce(0) { $0 + $1.amount }
-    let endOfMonth = Date().day <= 25 ? previousMonthLength() : currentMonthLength()
+    let endOfMonth = Date().day <= startOfFinancialMonth ? previousMonthLength() : currentMonthLength()
     let afterExpectedExpenses = sumIncome - sumExpenses - d.saveTarget
     let perDay = max(Double(afterExpectedExpenses) / Double(endOfMonth), 0)
+    
+    let daysLeftOnLastFinancialMonth = -(previousMonthLength() - startOfFinancialMonth)
         
     var dates = [Int]()
-    for x in -6...24 {
+    for x in daysLeftOnLastFinancialMonth...(startOfFinancialMonth - 1) {
         if x <= 0 {
             dates.append(endOfMonth + x)
         } else {
