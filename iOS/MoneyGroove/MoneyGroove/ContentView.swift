@@ -2,6 +2,7 @@ import SwiftUI
 import Combine
 import Foundation
 import Charts
+import WidgetKit
 
 
 struct ContentView: View {
@@ -148,6 +149,8 @@ struct ContentView: View {
                             userConfig.saveTargetThisMonthEndTimestamp = Date().nextDay(startOfFinancialMonth).timeIntervalSince1970
                         }
                     }
+                    
+                    WidgetCenter.shared.reloadAllTimelines()
                 }
             }
             catch {
