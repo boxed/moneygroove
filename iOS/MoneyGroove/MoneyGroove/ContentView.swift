@@ -79,8 +79,8 @@ struct ContentView: View {
                 }
 
                 HStack {
-                    Text("Save target this month").foregroundColor(.gray)
-                    TextField("\($userConfig.saveTarget.wrappedValue)", value: $userConfig.saveTargetThisMonth, formatter: NumberFormatter()).keyboardType(.numberPad).multilineTextAlignment(.trailing)
+                    Text("...this month").foregroundColor(.gray)
+                    TextField("", text: $userConfig.saveTargetThisMonthRaw ?? "").keyboardType(.numberPad).multilineTextAlignment(.trailing)
                 }.padding(EdgeInsets(top: 5, leading: 0, bottom: 15, trailing: 0))
 
                 
@@ -121,6 +121,12 @@ struct ContentView: View {
             do {
                 let s = NSUbiquitousKeyValueStore.default.string(forKey: "userConfig") ?? ""
                 userConfig = try JSONDecoder().decode(UserConfig.self, from: s.data(using: .utf8)!)
+                if let saveTargetThisMonthEndTimestamp = userConfig.saveTargetThisMonthEndTimestamp {
+                    if Date().timeIntervalSince1970 > saveTargetThisMonthEndTimestamp {
+                        userConfig.saveTargetThisMonthRaw = ""
+                        userConfig.saveTargetThisMonthEndTimestamp = nil
+                    }
+                }
             }
             catch {
                 NSLog("error loading")
@@ -133,6 +139,15 @@ struct ContentView: View {
                     let s = String(data: data, encoding: .utf8)!
                     NSUbiquitousKeyValueStore.default.set(s, forKey: "userConfig")
                     userDefaults.set(s, forKey: "userConfig")
+                    
+                    if let _ = new.saveTargetThisMonth {
+                        if new.saveTargetThisMonthEndTimestamp == nil {
+                            let validIncomes = new.expectedIncomes.filter() { $0.isValid }
+                            
+                            let startOfFinancialMonth = calculateStartOfFinancialMonth(validIncomes: validIncomes)
+                            userConfig.saveTargetThisMonthEndTimestamp = Date().nextDay(startOfFinancialMonth).timeIntervalSince1970
+                        }
+                    }
                 }
             }
             catch {
@@ -145,8 +160,18 @@ struct ContentView: View {
     }
     
     var test: some View {
-        Text("")
+        HStack {
+            Text("")
+            TextField("", text: $userConfig.saveTargetThisMonthRaw ?? "").keyboardType(.numberPad).multilineTextAlignment(.trailing)
+        }
     }
+}
+
+func ??<T>(lhs: Binding<Optional<T>>, rhs: T) -> Binding<T> {
+    Binding(
+        get: { lhs.wrappedValue ?? rhs },
+        set: { lhs.wrappedValue = $0 }
+    )
 }
 
 #Preview {
@@ -159,7 +184,8 @@ struct ContentView: View {
                 ExpectedLine(name: "rent", amountRaw: "4000", dateRaw: "30"),
                 ExpectedLine(name: "electricity", amountRaw: "4000", dateRaw: "5"),
             ],
-            saveTarget: 4000
+            saveTarget: 4000,
+            saveTargetThisMonthRaw: "1000"
         )
     )
 }

@@ -70,6 +70,15 @@ extension Date {
             return components.day!
         }
     }
+    
+    func nextDay(_ targetDay: Int) -> Date {
+        let oneDay = TimeInterval(24 * 60 * 60)
+        var r = self.addingTimeInterval(oneDay)
+        while r.day != targetDay {
+            r = r.addingTimeInterval(oneDay)
+        }
+        return r
+    }
 }
 
 extension Array: RawRepresentable where Element: Codable {
