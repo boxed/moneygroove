@@ -3,12 +3,15 @@ import Combine
 import Foundation
 import Charts
 import WidgetKit
+import UniformTypeIdentifiers
 
 
 struct ContentView: View {
     @State var timer = Timer.publish(every: 60 * 5, on: .main, in: .common).autoconnect()
     @State var userConfig: UserConfig = UserConfig()
     @State var currentDay = Date().day
+    @State var isImporting = false
+    @State var isExporting = false
 
     var body: some View {
         VStack {
@@ -76,12 +79,34 @@ struct ContentView: View {
                 
                 HStack {
                     Text("Save target").font(.title)
-                    TextField("money", value: $userConfig.saveTarget, formatter: NumberFormatter()).keyboardType(.numberPad).multilineTextAlignment(.trailing)
+                    TextField("money", value: $userConfig.saveTarget, formatter: NumberFormatter())
+                    .keyboardType(.numberPad)
+                    .toolbar {
+                        ToolbarItemGroup(placement: .keyboard) {
+                            Spacer()
+                            Button("Done") {
+                                UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                            }
+                            .fontWeight(.bold)
+                        }
+                    }
+                    .multilineTextAlignment(.trailing)
                 }
 
                 HStack {
                     Text("...this month").foregroundColor(.gray)
-                    TextField("", text: $userConfig.saveTargetThisMonthRaw ?? "").keyboardType(.numberPad).multilineTextAlignment(.trailing)
+                    TextField("", text: $userConfig.saveTargetThisMonthRaw ?? "")
+                    .keyboardType(.numberPad)
+                    .toolbar {
+                        ToolbarItemGroup(placement: .keyboard) {
+                            Spacer()
+                            Button("Done") {
+                                UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                            }
+                            .fontWeight(.bold)
+                        }
+                    }
+                    .multilineTextAlignment(.trailing)
                 }.padding(EdgeInsets(top: 5, leading: 0, bottom: 15, trailing: 0))
 
                 
@@ -91,8 +116,32 @@ struct ContentView: View {
                         TextField("Name", text: expense.name) {
                             UIApplication.shared.endEditing()
                         }
-                        TextField("Amount", text: expense.amountRaw).keyboardType(.numberPad).multilineTextAlignment(.trailing)
-                        TextField("Date", text: expense.dateRaw).keyboardType(.numberPad).multilineTextAlignment(.trailing)
+                        
+                        TextField("Amount", text: expense.amountRaw)
+                        .keyboardType(.numberPad)
+                        .toolbar {
+                            ToolbarItemGroup(placement: .keyboard) {
+                                Spacer()
+                                Button("Done") {
+                                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                                }
+                                .fontWeight(.bold)
+                            }
+                        }
+                        .multilineTextAlignment(.trailing)
+                        
+                        TextField("Date", text: expense.dateRaw)
+                        .keyboardType(.numberPad)
+                        .toolbar {
+                            ToolbarItemGroup(placement: .keyboard) {
+                                Spacer()
+                                Button("Done") {
+                                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                                }
+                                .fontWeight(.bold)
+                            }
+                        }
+                        .multilineTextAlignment(.trailing)
                     }
                 }
                 Button(action: {
@@ -114,6 +163,49 @@ struct ContentView: View {
                 }) {
                     Text("Add line").foregroundColor(secondaryColor)
                 }.padding(EdgeInsets(top: 5, leading: 0, bottom: 15, trailing: 0))
+
+                Spacer()
+
+                    Button(action: {
+                        isExporting = true
+                        isImporting = false
+                    }) {
+                        Text("Export").foregroundColor(secondaryColor)
+                    }
+                    .padding(EdgeInsets(top: 5, leading: 0, bottom: 15, trailing: 0))
+                    .fileExporter(
+                        isPresented: $isExporting,
+                        document: JSONFile(userConfig),
+                        contentType: .json,
+                        defaultFilename: "money-groove.json",
+                        onCompletion: { result in
+                            isExporting = false
+                    })
+
+                    Button(action: {
+                        isExporting = false
+                        isImporting = true
+                    }) {
+                        Text("Import").foregroundColor(secondaryColor)
+                    }
+                    .padding(EdgeInsets(top: 5, leading: 0, bottom: 15, trailing: 0))
+                    .fileImporter(
+                        isPresented: $isImporting,
+                        allowedContentTypes: [.json],
+                        onCompletion: { result in
+                            do {
+                                switch result {
+                                case .success(let url):
+                                    userConfig = try JSONDecoder().decode(UserConfig.self, from: Data(contentsOf: url))
+                                case .failure(_): break
+                                }
+                            }
+                            catch {
+                                print("import error")
+                            }
+                            isImporting = false
+                    })
+                
             }
             .listStyle(.plain)
         }
@@ -165,8 +257,58 @@ struct ContentView: View {
     var test: some View {
         HStack {
             Text("")
-            TextField("", text: $userConfig.saveTargetThisMonthRaw ?? "").keyboardType(.numberPad).multilineTextAlignment(.trailing)
+            Button(action: {
+                isImporting = true
+            }) {
+                Text("Import").foregroundColor(secondaryColor)
+            }
+            .padding(EdgeInsets(top: 5, leading: 0, bottom: 15, trailing: 0))
+            .fileImporter(
+                isPresented: $isImporting,
+                allowedContentTypes: [.json],
+                onCompletion: { result in
+                    do {
+                        switch result {
+                        case .success(let url):
+                            userConfig = try JSONDecoder().decode(UserConfig.self, from: Data(contentsOf: url))
+                        case .failure(_): break
+                        }
+                    }
+                    catch {
+                        print("import error")
+                    }
+                    isImporting = false
+            })
         }
+    }
+}
+
+struct JSONFile: FileDocument {
+    // tell the system we support only plain text
+    static var readableContentTypes: [UTType] = [.json]
+    static var writableContentTypes: [UTType] = [.json]
+
+    // by default our document is empty
+    var userConfig: UserConfig
+
+    // a simple initializer that creates new, empty documents
+    init(_ u: UserConfig) {
+        userConfig = u
+    }
+
+    // this initializer loads data that has been saved previously
+    init(configuration: ReadConfiguration) throws {
+        if let data = configuration.file.regularFileContents {
+            userConfig = try JSONDecoder().decode(UserConfig.self, from: data)
+        }
+        else {
+            userConfig = UserConfig()
+        }
+    }
+
+    // this will be called when the system wants to write our data to disk
+    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
+        return FileWrapper(regularFileWithContents: try JSONEncoder().encode(userConfig))
     }
 }
 
