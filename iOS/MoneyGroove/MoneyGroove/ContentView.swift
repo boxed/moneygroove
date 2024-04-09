@@ -49,15 +49,6 @@ struct ContentView: View {
                     Text("Save target").font(.title)
                     TextField("money", value: $userConfig.saveTarget, formatter: NumberFormatter())
                     .keyboardType(.numberPad)
-                    .toolbar {
-                        ToolbarItemGroup(placement: .keyboard) {
-                            Spacer()
-                            Button("Done") {
-                                UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-                            }
-                            .fontWeight(.bold)
-                        }
-                    }
                     .multilineTextAlignment(.trailing)
                 }
 
@@ -65,15 +56,6 @@ struct ContentView: View {
                     Text("...this month").foregroundColor(.gray)
                     TextField("", text: $userConfig.saveTargetThisMonthRaw ?? "")
                     .keyboardType(.numberPad)
-                    .toolbar {
-                        ToolbarItemGroup(placement: .keyboard) {
-                            Spacer()
-                            Button("Done") {
-                                UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-                            }
-                            .fontWeight(.bold)
-                        }
-                    }
                     .multilineTextAlignment(.trailing)
                 }.padding(EdgeInsets(top: 5, leading: 0, bottom: 15, trailing: 0))
 
@@ -87,28 +69,10 @@ struct ContentView: View {
                         
                         TextField("Amount", text: expense.amountRaw)
                         .keyboardType(.numberPad)
-                        .toolbar {
-                            ToolbarItemGroup(placement: .keyboard) {
-                                Spacer()
-                                Button("Done") {
-                                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-                                }
-                                .fontWeight(.bold)
-                            }
-                        }
                         .multilineTextAlignment(.trailing)
                         
                         TextField("Date", text: expense.dateRaw)
                         .keyboardType(.numberPad)
-                        .toolbar {
-                            ToolbarItemGroup(placement: .keyboard) {
-                                Spacer()
-                                Button("Done") {
-                                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-                                }
-                                .fontWeight(.bold)
-                            }
-                        }
                         .multilineTextAlignment(.trailing)
                     }
                 }
@@ -178,6 +142,15 @@ struct ContentView: View {
             .listStyle(.plain)
         }
         .scrollDismissesKeyboard(.interactively)
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button("Done") {
+                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                }
+                .fontWeight(.bold)
+            }
+        }
         .onAppear() {
             do {
                 let s = NSUbiquitousKeyValueStore.default.string(forKey: "userConfig") ?? ""
@@ -287,18 +260,7 @@ func ??<T>(lhs: Binding<Optional<T>>, rhs: T) -> Binding<T> {
     )
 }
 
+
 #Preview {
-    ContentView(
-        userConfig: UserConfig(
-            expectedIncomes: [
-                ExpectedLine(name: "salary", amountRaw: "24000", dateRaw: "25"),
-            ],
-            expectedExpenses: [
-                ExpectedLine(name: "rent", amountRaw: "4000", dateRaw: "30"),
-                ExpectedLine(name: "electricity", amountRaw: "4000", dateRaw: "5"),
-            ],
-            saveTarget: 4000,
-            saveTargetThisMonthRaw: "1000"
-        )
-    )
+    ContentView(userConfig: previewUserConfig)
 }

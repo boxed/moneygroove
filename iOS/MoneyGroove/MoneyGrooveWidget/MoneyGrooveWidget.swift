@@ -106,14 +106,5 @@ struct MoneyGrooveWidget: Widget {
 #Preview(as: .systemMedium) {
     MoneyGrooveWidget()
 } timeline: {
-    SimpleEntry(date: .now, userConfig: UserConfig(
-        expectedIncomes: [
-            ExpectedLine(name: "salary", amountRaw: "24000", dateRaw: "25"),
-        ],
-        expectedExpenses: [
-            ExpectedLine(name: "rent", amountRaw: "4000", dateRaw: "30"),
-            ExpectedLine(name: "electricity", amountRaw: "4000", dateRaw: "5"),
-        ],
-        saveTarget: 4000
-    ))
+    SimpleEntry(date: .now, userConfig: previewUserConfig)
 }

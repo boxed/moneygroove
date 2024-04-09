@@ -105,3 +105,19 @@ func buildExpectedPoints(_ d: UserConfig) -> [ExpectedPoint] {
     
     return expectedPoints
 }
+
+
+let previewUserConfig = UserConfig(
+    expectedIncomes: [
+        ExpectedLine(name: "Salary", amountRaw: "24000", dateRaw: "25"),
+    ],
+    expectedExpenses: [
+        ExpectedLine(name: "Rent", amountRaw: "4000", dateRaw: "30"),
+        ExpectedLine(name: "Electricity", amountRaw: "4000", dateRaw: "3"),
+        ExpectedLine(name: "Water", amountRaw: "230", dateRaw: "5"),
+        ExpectedLine(name: "Insurance", amountRaw: "1300", dateRaw: "1"),
+        ExpectedLine(name: "Insurance", amountRaw: "1300", dateRaw: "1"),
+    ],
+    saveTarget: 4000,
+    saveTargetThisMonthRaw: ""
+)
