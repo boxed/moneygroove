@@ -30,40 +30,10 @@
             filePath = "MoneyGroove/ContentView.swift"
             startingColumnNumber = "9223372036854775807"
             endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "301"
-            endingLineNumber = "301"
+            startingLineNumber = "269"
+            endingLineNumber = "269"
             landmarkName = "init(configuration:)"
             landmarkType = "7">
-            <Locations>
-               <Location
-                  uuid = "F560B9C5-3FD5-4682-B0EA-1172FAA4F78A - 79828b7d3b0b3619"
-                  shouldBeEnabled = "Yes"
-                  ignoreCount = "0"
-                  continueAfterRunningActions = "No"
-                  symbolName = "MoneyGroove.JSONFile.init(configuration: SwiftUI.FileDocumentReadConfiguration) throws -&gt; MoneyGroove.JSONFile"
-                  moduleName = "MoneyGroove"
-                  usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Users/boxed/Projects/moneygroove/iOS/MoneyGroove/MoneyGroove/ContentView.swift"
-                  startingColumnNumber = "9223372036854775807"
-                  endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "303"
-                  endingLineNumber = "303">
-               </Location>
-               <Location
-                  uuid = "F560B9C5-3FD5-4682-B0EA-1172FAA4F78A - 79828b7d3b0b36df"
-                  shouldBeEnabled = "Yes"
-                  ignoreCount = "0"
-                  continueAfterRunningActions = "No"
-                  symbolName = "MoneyGroove.JSONFile.init(configuration: SwiftUI.FileDocumentReadConfiguration) throws -&gt; MoneyGroove.JSONFile"
-                  moduleName = "MoneyGroove"
-                  usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Users/boxed/Projects/moneygroove/iOS/MoneyGroove/MoneyGroove/ContentView.swift"
-                  startingColumnNumber = "9223372036854775807"
-                  endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "301"
-                  endingLineNumber = "301">
-               </Location>
-            </Locations>
          </BreakpointContent>
       </BreakpointProxy>
    </Breakpoints>

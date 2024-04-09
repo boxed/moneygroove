@@ -39,25 +39,46 @@ struct SimpleEntry: TimelineEntry {
 
 struct MoneyGrooveWidgetEntryView : View {
     var entry: Provider.Entry
+    @Environment(\.widgetFamily) var family
 
     var body: some View {
         if let userConfig = entry.userConfig {
-            VStack {
+            ZStack {
                 let points = buildExpectedPoints(userConfig)
                 let today = Date()
                 let todaysDate = today.day
                 let tomorrowsDate = today.dayTomorrow
-                
                 let expectedToday = (points.filter() { $0.date == todaysDate })[0]
                 let expectedTomorrow = (points.filter() { $0.date == tomorrowsDate })[0]
-                
-                Text("\(expectedToday.benchmark)")
-                    .font(.system(size: 30))
-                    .foregroundColor(todayColor)
-                    .shadow(color: todayColor, radius: 2)
-                Text("\(expectedTomorrow.benchmark)")
-                    .font(.system(size: 20))
-                    .foregroundColor(secondaryColor)
+
+                switch family {
+                case .systemSmall:
+                    VStack {
+                        Text("\(expectedToday.benchmark)")
+                            .font(.system(size: 30))
+                            .foregroundColor(todayColor)
+                            .shadow(color: todayColor, radius: 2)
+                        Text("\(expectedTomorrow.benchmark)")
+                            .font(.system(size: 20))
+                            .foregroundColor(secondaryColor)
+                    }
+                default:
+                    MoneyGrooveChart(points: points, currentDay: todaysDate)
+                    
+                    HStack {
+                        Spacer()
+                        VStack {
+                            Text("\(expectedToday.benchmark)")
+                                .font(.system(size: 30))
+                                .foregroundColor(todayColor)
+                                .shadow(color: todayColor, radius: 2)
+                            Text("\(expectedTomorrow.benchmark)")
+                                .font(.system(size: 20))
+                                .foregroundColor(secondaryColor)
+                            Spacer()
+                        }
+                    }
+                }
             }
         }
     }
@@ -82,7 +103,7 @@ struct MoneyGrooveWidget: Widget {
     }
 }
 
-#Preview(as: .systemSmall) {
+#Preview(as: .systemMedium) {
     MoneyGrooveWidget()
 } timeline: {
     SimpleEntry(date: .now, userConfig: UserConfig(

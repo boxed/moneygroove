@@ -5,7 +5,6 @@ import Charts
 import WidgetKit
 import UniformTypeIdentifiers
 
-
 struct ContentView: View {
     @State var timer = Timer.publish(every: 60 * 5, on: .main, in: .common).autoconnect()
     @State var userConfig: UserConfig = UserConfig()
@@ -21,38 +20,7 @@ struct ContentView: View {
                 Spacer()
 
                 let points = buildExpectedPoints(userConfig)
-                let dateById: [Int: Int] = points.reduce(into: [:]) { dict, p in
-                    dict[p.id] = p.date
-                }
-                Chart {
-                    ForEach(points) { p in
-                        BarMark(
-                            x: .value("id", p.id),
-                            y: .value("benchmark", p.benchmark)
-                        )
-                        .foregroundStyle(by: .value("today", p.date == currentDay ? "today" : ""))
-                        .shadow(color: todayColor, radius: p.date == currentDay ? 2 : 0)
-                    }
-                }
-                .chartXAxis {
-                    AxisMarks(values: .automatic(desiredCount: points.count / 3)) { x in
-                        let index = Int(Float(points.count) / Float(x.count) * Float(x.index))
-                        if let value = dateById[index] {
-                            AxisValueLabel("\(value)")
-                        }
-                        else {
-                            AxisValueLabel("")
-                        }
-                    }
-                }
-                .chartYAxis {
-                    AxisMarks(values: .automatic(desiredCount: 0))
-                }
-                .chartLegend(.hidden)
-                .chartForegroundStyleScale([
-                    "today": todayColor,
-                    "": secondaryColor
-                ])
+                MoneyGrooveChart(points: points, currentDay: currentDay)
                                 
                 let id = points.filter { $0.date == currentDay }[0].id
                 
