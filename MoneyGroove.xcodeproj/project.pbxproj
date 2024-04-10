@@ -17,7 +17,6 @@
 		AE9E60DB2BB740E200185D04 /* Misc.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE9E60DA2BB740E200185D04 /* Misc.swift */; };
 		AE9E60DD2BB8834C00185D04 /* Misc.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE9E60DA2BB740E200185D04 /* Misc.swift */; };
 		AE9E60DE2BB883BB00185D04 /* Expected.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE9E60D82BB73DF000185D04 /* Expected.swift */; };
-		AEC9F75F2BB9AC0300372034 /* LICENSE in Resources */ = {isa = PBXBuildFile; fileRef = AEC9F75E2BB9AC0300372034 /* LICENSE */; };
 		AEE1938B2AEA40C4009572A5 /* MoneyGrooveApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEE1938A2AEA40C4009572A5 /* MoneyGrooveApp.swift */; };
 		AEE1938D2AEA40C4009572A5 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEE1938C2AEA40C4009572A5 /* ContentView.swift */; };
 		AEE1938F2AEA40C5009572A5 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AEE1938E2AEA40C5009572A5 /* Assets.xcassets */; };
@@ -31,6 +30,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = AE4929C42AED8FFA00CD180E;
 			remoteInfo = MoneyGrooveWidgetExtension;
+		};
+		AEAAD1402BC6F8FA0010A449 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AEE1937F2AEA40C4009572A5 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AEE193862AEA40C4009572A5;
+			remoteInfo = MoneyGroove;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -61,7 +67,7 @@
 		AE9E60D82BB73DF000185D04 /* Expected.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Expected.swift; sourceTree = "<group>"; };
 		AE9E60DA2BB740E200185D04 /* Misc.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Misc.swift; sourceTree = "<group>"; };
 		AE9E60E12BB8A89000185D04 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
-		AEC9F75E2BB9AC0300372034 /* LICENSE */ = {isa = PBXFileReference; lastKnownFileType = text; path = LICENSE; sourceTree = "<group>"; };
+		AEAAD13A2BC6F8FA0010A449 /* MoneyGrooveUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MoneyGrooveUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		AEE193872AEA40C4009572A5 /* MoneyGroove.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MoneyGroove.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AEE1938A2AEA40C4009572A5 /* MoneyGrooveApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoneyGrooveApp.swift; sourceTree = "<group>"; };
 		AEE1938C2AEA40C4009572A5 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -76,6 +82,13 @@
 			files = (
 				AE4929CA2AED8FFA00CD180E /* SwiftUI.framework in Frameworks */,
 				AE4929C82AED8FFA00CD180E /* WidgetKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AEAAD1372BC6F8FA0010A449 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -112,7 +125,6 @@
 		AEE1937E2AEA40C4009572A5 = {
 			isa = PBXGroup;
 			children = (
-				AEC9F75E2BB9AC0300372034 /* LICENSE */,
 				AE4929DB2AED9E4D00CD180E /* MoneyGrooveWidgetExtension.entitlements */,
 				AEE193892AEA40C4009572A5 /* MoneyGroove */,
 				AE4929CB2AED8FFA00CD180E /* MoneyGrooveWidget */,
@@ -126,6 +138,7 @@
 			children = (
 				AEE193872AEA40C4009572A5 /* MoneyGroove.app */,
 				AE4929C52AED8FFA00CD180E /* MoneyGrooveWidgetExtension.appex */,
+				AEAAD13A2BC6F8FA0010A449 /* MoneyGrooveUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -175,6 +188,24 @@
 			productReference = AE4929C52AED8FFA00CD180E /* MoneyGrooveWidgetExtension.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		AEAAD1392BC6F8FA0010A449 /* MoneyGrooveUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AEAAD1422BC6F8FA0010A449 /* Build configuration list for PBXNativeTarget "MoneyGrooveUITests" */;
+			buildPhases = (
+				AEAAD1362BC6F8FA0010A449 /* Sources */,
+				AEAAD1372BC6F8FA0010A449 /* Frameworks */,
+				AEAAD1382BC6F8FA0010A449 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				AEAAD1412BC6F8FA0010A449 /* PBXTargetDependency */,
+			);
+			name = MoneyGrooveUITests;
+			productName = MoneyGrooveUITests;
+			productReference = AEAAD13A2BC6F8FA0010A449 /* MoneyGrooveUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		AEE193862AEA40C4009572A5 /* MoneyGroove */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = AEE193952AEA40C5009572A5 /* Build configuration list for PBXNativeTarget "MoneyGroove" */;
@@ -203,11 +234,15 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
-				LastSwiftUpdateCheck = 1500;
+				LastSwiftUpdateCheck = 1530;
 				LastUpgradeCheck = 1500;
 				TargetAttributes = {
 					AE4929C42AED8FFA00CD180E = {
 						CreatedOnToolsVersion = 15.0.1;
+					};
+					AEAAD1392BC6F8FA0010A449 = {
+						CreatedOnToolsVersion = 15.3;
+						TestTargetID = AEE193862AEA40C4009572A5;
 					};
 					AEE193862AEA40C4009572A5 = {
 						CreatedOnToolsVersion = 15.0.1;
@@ -231,6 +266,7 @@
 			targets = (
 				AEE193862AEA40C4009572A5 /* MoneyGroove */,
 				AE4929C42AED8FFA00CD180E /* MoneyGrooveWidgetExtension */,
+				AEAAD1392BC6F8FA0010A449 /* MoneyGrooveUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -244,11 +280,17 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		AEAAD1382BC6F8FA0010A449 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		AEE193852AEA40C4009572A5 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				AEC9F75F2BB9AC0300372034 /* LICENSE in Resources */,
 				AEE193922AEA40C5009572A5 /* Preview Assets.xcassets in Resources */,
 				AEE1938F2AEA40C5009572A5 /* Assets.xcassets in Resources */,
 			);
@@ -265,6 +307,13 @@
 				AE4929CF2AED8FFA00CD180E /* MoneyGrooveWidget.swift in Sources */,
 				AE4929CD2AED8FFA00CD180E /* MoneyGrooveWidgetBundle.swift in Sources */,
 				AE9E60DE2BB883BB00185D04 /* Expected.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AEAAD1362BC6F8FA0010A449 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -286,6 +335,11 @@
 			isa = PBXTargetDependency;
 			target = AE4929C42AED8FFA00CD180E /* MoneyGrooveWidgetExtension */;
 			targetProxy = AE4929D32AED8FFB00CD180E /* PBXContainerItemProxy */;
+		};
+		AEAAD1412BC6F8FA0010A449 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AEE193862AEA40C4009572A5 /* MoneyGroove */;
+			targetProxy = AEAAD1402BC6F8FA0010A449 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -343,6 +397,42 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		AEAAD1432BC6F8FA0010A449 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = B6FVY827P9;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.4;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = net.kodare.MoneyGrooveUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = MoneyGroove;
+			};
+			name = Debug;
+		};
+		AEAAD1442BC6F8FA0010A449 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = B6FVY827P9;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.4;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = net.kodare.MoneyGrooveUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = MoneyGroove;
 			};
 			name = Release;
 		};
@@ -541,6 +631,15 @@
 			buildConfigurations = (
 				AE4929D72AED8FFB00CD180E /* Debug */,
 				AE4929D82AED8FFB00CD180E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AEAAD1422BC6F8FA0010A449 /* Build configuration list for PBXNativeTarget "MoneyGrooveUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AEAAD1432BC6F8FA0010A449 /* Debug */,
+				AEAAD1442BC6F8FA0010A449 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
