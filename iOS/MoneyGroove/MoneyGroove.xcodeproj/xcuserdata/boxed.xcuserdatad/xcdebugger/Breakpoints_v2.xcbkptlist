@@ -34,36 +34,6 @@
             endingLineNumber = "242"
             landmarkName = "init(configuration:)"
             landmarkType = "7">
-            <Locations>
-               <Location
-                  uuid = "F560B9C5-3FD5-4682-B0EA-1172FAA4F78A - 5c6d1b586a39328"
-                  shouldBeEnabled = "Yes"
-                  ignoreCount = "0"
-                  continueAfterRunningActions = "No"
-                  symbolName = "MoneyGroove.ContentView.test.getter : some"
-                  moduleName = "MoneyGroove"
-                  usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Users/boxed/Projects/moneygroove/iOS/MoneyGroove/MoneyGroove/ContentView.swift"
-                  startingColumnNumber = "9223372036854775807"
-                  endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "242"
-                  endingLineNumber = "242">
-               </Location>
-               <Location
-                  uuid = "F560B9C5-3FD5-4682-B0EA-1172FAA4F78A - 79828b7d3b0b2e24"
-                  shouldBeEnabled = "Yes"
-                  ignoreCount = "0"
-                  continueAfterRunningActions = "No"
-                  symbolName = "MoneyGroove.JSONFile.init(configuration: SwiftUI.FileDocumentReadConfiguration) throws -&gt; MoneyGroove.JSONFile"
-                  moduleName = "MoneyGroove"
-                  usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Users/boxed/Projects/moneygroove/iOS/MoneyGroove/MoneyGroove/ContentView.swift"
-                  startingColumnNumber = "9223372036854775807"
-                  endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "242"
-                  endingLineNumber = "242">
-               </Location>
-            </Locations>
          </BreakpointContent>
       </BreakpointProxy>
    </Breakpoints>

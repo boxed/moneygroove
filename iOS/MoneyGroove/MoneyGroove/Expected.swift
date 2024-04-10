@@ -116,7 +116,6 @@ let previewUserConfig = UserConfig(
         ExpectedLine(name: "Electricity", amountRaw: "4000", dateRaw: "3"),
         ExpectedLine(name: "Water", amountRaw: "230", dateRaw: "5"),
         ExpectedLine(name: "Insurance", amountRaw: "1300", dateRaw: "1"),
-        ExpectedLine(name: "Insurance", amountRaw: "1300", dateRaw: "1"),
     ],
     saveTarget: 4000,
     saveTargetThisMonthRaw: ""
