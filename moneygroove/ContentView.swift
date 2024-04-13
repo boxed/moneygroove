@@ -152,18 +152,24 @@ struct ContentView: View {
             }
         }
         .onAppear() {
-            do {
-                let s = NSUbiquitousKeyValueStore.default.string(forKey: "userConfig") ?? ""
-                userConfig = try JSONDecoder().decode(UserConfig.self, from: s.data(using: .utf8)!)
-                if let saveTargetThisMonthEndTimestamp = userConfig.saveTargetThisMonthEndTimestamp {
-                    if Date().timeIntervalSince1970 > saveTargetThisMonthEndTimestamp {
-                        userConfig.saveTargetThisMonthRaw = ""
-                        userConfig.saveTargetThisMonthEndTimestamp = nil
+            if FileManager.default.ubiquityIdentityToken == nil {
+                userConfig = previewUserConfig
+                currentDay = 6
+            }
+            else {
+                do {
+                    let s = NSUbiquitousKeyValueStore.default.string(forKey: "userConfig") ?? ""
+                    userConfig = try JSONDecoder().decode(UserConfig.self, from: s.data(using: .utf8)!)
+                    if let saveTargetThisMonthEndTimestamp = userConfig.saveTargetThisMonthEndTimestamp {
+                        if Date().timeIntervalSince1970 > saveTargetThisMonthEndTimestamp {
+                            userConfig.saveTargetThisMonthRaw = ""
+                            userConfig.saveTargetThisMonthEndTimestamp = nil
+                        }
                     }
                 }
-            }
-            catch {
-                NSLog("error loading")
+                catch {
+                    NSLog("error loading")
+                }
             }
         }
         .onChange(of: userConfig, initial: false) { old, new in
@@ -262,5 +268,5 @@ func ??<T>(lhs: Binding<Optional<T>>, rhs: T) -> Binding<T> {
 
 
 #Preview {
-    ContentView(userConfig: previewUserConfig)
+    ContentView(userConfig: previewUserConfig, currentDay: 6)
 }

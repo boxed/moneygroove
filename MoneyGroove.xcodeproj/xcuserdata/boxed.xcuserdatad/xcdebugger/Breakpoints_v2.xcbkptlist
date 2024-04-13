@@ -30,10 +30,40 @@
             filePath = "MoneyGroove/ContentView.swift"
             startingColumnNumber = "9223372036854775807"
             endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "242"
-            endingLineNumber = "242"
+            startingLineNumber = "248"
+            endingLineNumber = "248"
             landmarkName = "init(configuration:)"
             landmarkType = "7">
+            <Locations>
+               <Location
+                  uuid = "F560B9C5-3FD5-4682-B0EA-1172FAA4F78A - d88a138e92cb1017"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "MoneyGroove.JSONFile.init(configuration: SwiftUI.FileDocumentReadConfiguration) throws -&gt; MoneyGroove.JSONFile"
+                  moduleName = "MoneyGroove"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/boxed/Projects/moneygroove/MoneyGroove/ContentView.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "248"
+                  endingLineNumber = "248">
+               </Location>
+               <Location
+                  uuid = "F560B9C5-3FD5-4682-B0EA-1172FAA4F78A - d88a138e92cb1017"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "MoneyGroove.JSONFile.init(configuration: SwiftUI.FileDocumentReadConfiguration) throws -&gt; MoneyGroove.JSONFile"
+                  moduleName = "MoneyGroove"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/boxed/Projects/moneygroove/MoneyGroove/ContentView.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "248"
+                  endingLineNumber = "248">
+               </Location>
+            </Locations>
          </BreakpointContent>
       </BreakpointProxy>
    </Breakpoints>

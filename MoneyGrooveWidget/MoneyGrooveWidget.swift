@@ -14,7 +14,6 @@ struct Provider: TimelineProvider {
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<Entry>) -> ()) {
         Task {
-            
             do {
                 let s = userDefaults.string(forKey: "userConfig") ?? ""
                 let userConfig = try JSONDecoder().decode(UserConfig.self, from: s.data(using: .utf8)!)
@@ -45,7 +44,7 @@ struct MoneyGrooveWidgetEntryView : View {
         if let userConfig = entry.userConfig {
             ZStack {
                 let points = buildExpectedPoints(userConfig)
-                let today = Date()
+                let today = entry.date
                 let todaysDate = today.day
                 let tomorrowsDate = today.dayTomorrow
                 let expectedToday = (points.filter() { $0.date == todaysDate })[0]
@@ -62,6 +61,12 @@ struct MoneyGrooveWidgetEntryView : View {
                             .font(.system(size: 20))
                             .foregroundColor(secondaryColor)
                     }
+                case .accessoryCircular:
+                    Text("\(expectedToday.benchmark)")
+                        .font(.system(size: 20))
+                case .accessoryInline, .accessoryRectangular:
+                    Text("\(expectedToday.benchmark)")
+                        .font(.system(size: 40))
                 default:
                     MoneyGrooveChart(points: points, currentDay: todaysDate)
                     
@@ -103,8 +108,14 @@ struct MoneyGrooveWidget: Widget {
     }
 }
 
-#Preview(as: .systemMedium) {
+#Preview("medium", as: .systemMedium) {
     MoneyGrooveWidget()
 } timeline: {
-    SimpleEntry(date: .now, userConfig: previewUserConfig)
+    SimpleEntry(date: Date.init(timeIntervalSince1970: 470000), userConfig: previewUserConfig)
+}
+
+#Preview("small", as: .systemSmall) {
+    MoneyGrooveWidget()
+} timeline: {
+    SimpleEntry(date: Date.init(timeIntervalSince1970: 470000), userConfig: previewUserConfig)
 }
