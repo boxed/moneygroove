@@ -66,15 +66,15 @@ func buildExpectedPoints(_ d: UserConfig) -> [ExpectedPoint] {
     
     let startOfFinancialMonth = calculateStartOfFinancialMonth(validIncomes: validIncomes)
     
-    let saveTarget = if let saveTargetThisMonth = d.saveTargetThisMonth {
-        saveTargetThisMonth
+    let (saveTarget, extraExpense) = if let saveTargetThisMonth = d.saveTargetThisMonth {
+        (saveTargetThisMonth, d.saveTarget - saveTargetThisMonth)
     }
     else {
-        d.saveTarget
+        (d.saveTarget, 0)
     }
 
     let sumIncome = validIncomes.reduce(0) { $0 + $1.amount }
-    let sumExpenses = validExpenses.reduce(0) { $0 + $1.amount }
+    let sumExpenses = validExpenses.reduce(0) { $0 + $1.amount } + extraExpense
     let endOfMonth = Date().day <= startOfFinancialMonth ? previousMonthLength() : currentMonthLength()
     let afterExpectedExpenses = sumIncome - sumExpenses - saveTarget
     let perDay = max(Double(afterExpectedExpenses) / Double(endOfMonth), 0)
@@ -98,7 +98,7 @@ func buildExpectedPoints(_ d: UserConfig) -> [ExpectedPoint] {
     var expectedPoints = [ExpectedPoint]()
     for (i, date) in dates.enumerated() {
         let inc = Double(validIncomes.filter { passedDate($0.date, i) }.map { $0.amount }.reduce(0, +))
-        let exp = Double(validExpenses.filter { passedDate($0.date, i) }.map { $0.amount }.reduce(0, +))
+        let exp = Double(validExpenses.filter { passedDate($0.date, i) }.map { $0.amount }.reduce(0, +)) + Double(extraExpense)
         let benchmark = Int(inc - (perDay * Double(i)) - exp)
         expectedPoints.append(ExpectedPoint(id: i, date: date, benchmark: benchmark))
     }
