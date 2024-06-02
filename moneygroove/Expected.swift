@@ -84,7 +84,7 @@ func buildExpectedPoints(_ d: UserConfig) -> [ExpectedPoint] {
     var dates = [Int]()
     for x in daysLeftOnLastFinancialMonth...(startOfFinancialMonth - 1) {
         if x <= 0 {
-            dates.append(endOfMonth + x)
+            dates.append(previousMonthLength() + x)
         } else {
             dates.append(x)
         }
