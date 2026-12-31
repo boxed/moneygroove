@@ -34,6 +34,16 @@ struct ExpectedPoint: Identifiable {
     
     var date: Int
     var benchmark: Int
+    // The lines that land on this day
+    var incomes: [ExpectedLine] = []
+    var expenses: [ExpectedLine] = []
+}
+
+struct Expected {
+    var points: [ExpectedPoint] = []
+    // What can be spent each day while still hitting the save target
+    var perDay: Int = 0
+    var hasIncome = false
 }
 
 func previousMonthLength(_ now: Date = Date()) -> Int {
@@ -59,6 +69,10 @@ func calculateStartOfFinancialMonth(validIncomes: [ExpectedLine]) -> Int {
 }
 
 func buildExpectedPoints(_ d: UserConfig, now: Date = Date()) -> [ExpectedPoint] {
+    return buildExpected(d, now: now).points
+}
+
+func buildExpected(_ d: UserConfig, now: Date = Date()) -> Expected {
     let validIncomes = d.expectedIncomes.filter() { $0.isValid }
     let validExpenses = d.expectedExpenses.filter() { $0.isValid }
     
@@ -105,13 +119,24 @@ func buildExpectedPoints(_ d: UserConfig, now: Date = Date()) -> [ExpectedPoint]
     
     var expectedPoints = [ExpectedPoint]()
     for (i, date) in dates.enumerated() {
-        let inc = Double(validIncomes.filter { passedDate($0.date, i) }.map { $0.amount }.reduce(0, +))
-        let exp = Double(validExpenses.filter { passedDate($0.date, i) }.map { $0.amount }.reduce(0, +)) + Double(extraExpense)
+        let passedIncomes = validIncomes.filter { passedDate($0.date, i) }
+        let passedExpenses = validExpenses.filter { passedDate($0.date, i) }
+        let inc = Double(passedIncomes.map { $0.amount }.reduce(0, +))
+        let exp = Double(passedExpenses.map { $0.amount }.reduce(0, +)) + Double(extraExpense)
         let benchmark = Int(inc - (perDay * Double(i)) - exp)
-        expectedPoints.append(ExpectedPoint(id: i, date: date, benchmark: benchmark))
+        func landsToday(_ line: ExpectedLine) -> Bool {
+            return i == 0 || !passedDate(line.date, i - 1)
+        }
+        expectedPoints.append(ExpectedPoint(
+            id: i,
+            date: date,
+            benchmark: benchmark,
+            incomes: passedIncomes.filter(landsToday),
+            expenses: passedExpenses.filter(landsToday)
+        ))
     }
     
-    return expectedPoints
+    return Expected(points: expectedPoints, perDay: Int(perDay), hasIncome: !validIncomes.isEmpty)
 }
 
 

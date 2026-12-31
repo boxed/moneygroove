@@ -5,173 +5,180 @@ import Charts
 import WidgetKit
 import UniformTypeIdentifiers
 
+// The simulator has no iCloud account, so it shows a demo budget instead.
+#if targetEnvironment(simulator)
+let useDemoData = !CommandLine.arguments.contains("--empty")
+#else
+let useDemoData = false
+#endif
+
 struct ContentView: View {
     @State var timer = Timer.publish(every: 60 * 5, on: .main, in: .common).autoconnect()
     @State var userConfig: UserConfig = UserConfig()
     @State var currentDay = Date().day
     @State var isImporting = false
     @State var isExporting = false
+    @State var pendingImport: UserConfig? = nil
+    @State var importFailed = false
+    @State var selectedIndex: Int? = nil
+    @FocusState var focusedLine: UUID?
 
     var body: some View {
-        VStack {
-            Text("Money groove").font(.largeTitle)
-            
+        let expected = buildExpected(userConfig)
+
+        NavigationStack {
             List {
-                Spacer()
-
-                let points = buildExpectedPoints(userConfig)
-                MoneyGrooveChart(points: points, currentDay: currentDay)
-                                
-                let id = points.first { $0.date == currentDay }?.id
-                
-                ScrollViewReader { proxy in
-                    ScrollView (.horizontal) {
-                        HStack {
-                            ForEach(points) { p in
-                                Text("\(p.benchmark)")
-                                    .foregroundColor(p.date == currentDay ? todayColor : secondaryColor)
-                                    .font(p.date == currentDay ? .title : .title2)
-                                    .shadow(color: todayColor, radius: p.date == currentDay ? 2 : 0)
-                                    .padding(EdgeInsets(top: 0, leading: 10, bottom: 0, trailing: 10))
-                                    .id(p.id)
-                            }
-                            .scrollTargetLayout()
-                        }
+                Section {
+                    if expected.hasIncome && !expected.points.isEmpty {
+                        Overview(expected: expected, currentDay: currentDay, selectedIndex: $selectedIndex)
                     }
-                    .onAppear() {
-                        if let id {
-                            proxy.scrollTo(id, anchor: .center)
-                        }
+                    else {
+                        GetStarted()
                     }
                 }
-                
-                Spacer()
-                
-                HStack {
-                    Text("Save target").font(.title)
-                    TextField("money", value: $userConfig.saveTarget, formatter: NumberFormatter())
-                    .keyboardType(.numberPad)
-                    .multilineTextAlignment(.trailing)
-                }
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+                .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 8, trailing: 4))
 
-                HStack {
-                    Text("...this month").foregroundColor(.gray)
-                    TextField("", text: $userConfig.saveTargetThisMonthRaw ?? "")
-                    .keyboardType(.numberPad)
-                    .multilineTextAlignment(.trailing)
-                }.padding(EdgeInsets(top: 5, leading: 0, bottom: 15, trailing: 0))
+                LinesSection(
+                    title: "Income",
+                    addLabel: "Add income",
+                    lines: $userConfig.expectedIncomes,
+                    focusedLine: $focusedLine
+                )
 
-                
-                Text("Income").font(.title)
-                ForEach($userConfig.expectedIncomes) { expense in
+                LinesSection(
+                    title: "Expenses",
+                    addLabel: "Add expense",
+                    lines: $userConfig.expectedExpenses,
+                    focusedLine: $focusedLine
+                )
+
+                Section {
                     HStack {
-                        TextField("Name", text: expense.name) {
-                            UIApplication.shared.endEditing()
-                        }
-                        
-                        TextField("Amount", text: expense.amountRaw)
+                        Text("Every month")
+                        TextField("0", value: $userConfig.saveTarget, formatter: NumberFormatter())
+                            .keyboardType(.numberPad)
+                            .multilineTextAlignment(.trailing)
+                            .monospacedDigit()
+                    }
+                    HStack {
+                        Text("This month only")
+                        TextField(
+                            "",
+                            text: $userConfig.saveTargetThisMonthRaw ?? "",
+                            prompt: Text("\(userConfig.saveTarget)")
+                        )
                         .keyboardType(.numberPad)
                         .multilineTextAlignment(.trailing)
-                        
-                        TextField("Date", text: expense.dateRaw)
-                        .keyboardType(.numberPad)
-                        .multilineTextAlignment(.trailing)
+                        .monospacedDigit()
                     }
+                } header: {
+                    SectionTitle(title: "Savings")
+                } footer: {
+                    Text("Had an unplanned expense? Enter what you'll save this month instead. It resets on your next payday.")
                 }
-                Button(action: {
-                    userConfig.expectedIncomes.append(ExpectedLine())
-                }) {
-                    Text("Add line").foregroundColor(secondaryColor)
-                }.padding(EdgeInsets(top: 5, leading: 0, bottom: 15, trailing: 0))
-                
-                Text("Expenses").font(.title)
-                ForEach($userConfig.expectedExpenses) { expense in
-                    HStack {
-                        TextField("Name", text: expense.name)
-                        TextField("Amount", text: expense.amountRaw).keyboardType(.numberPad).multilineTextAlignment(.trailing)
-                        TextField("Date", text: expense.dateRaw).keyboardType(.numberPad).multilineTextAlignment(.trailing)
-                    }
-                }
-                Button(action: {
-                    userConfig.expectedExpenses.append(ExpectedLine())
-                }) {
-                    Text("Add line").foregroundColor(secondaryColor)
-                }.padding(EdgeInsets(top: 5, leading: 0, bottom: 15, trailing: 0))
-
-                Spacer()
-
-                    Button(action: {
-                        isExporting = true
-                        isImporting = false
-                    }) {
-                        Text("Export").foregroundColor(secondaryColor)
-                    }
-                    .padding(EdgeInsets(top: 5, leading: 0, bottom: 15, trailing: 0))
-                    .fileExporter(
-                        isPresented: $isExporting,
-                        document: JSONFile(userConfig),
-                        contentType: .json,
-                        defaultFilename: "money-groove.json",
-                        onCompletion: { result in
-                            isExporting = false
-                    })
-
-                    Button(action: {
-                        isExporting = false
-                        isImporting = true
-                    }) {
-                        Text("Import").foregroundColor(secondaryColor)
-                    }
-                    .padding(EdgeInsets(top: 5, leading: 0, bottom: 15, trailing: 0))
-                    .fileImporter(
-                        isPresented: $isImporting,
-                        allowedContentTypes: [.json],
-                        onCompletion: { result in
-                            do {
-                                switch result {
-                                case .success(let url):
-                                    userConfig = try JSONDecoder().decode(UserConfig.self, from: Data(contentsOf: url))
-                                case .failure(_): break
-                                }
-                            }
-                            catch {
-                                print("import error")
-                            }
-                            isImporting = false
-                    })
-                
+                .listRowBackground(platterColor)
             }
-            .listStyle(.plain)
-        }
-        .scrollDismissesKeyboard(.interactively)
-        .toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                Spacer()
-                Button("Done") {
-                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+            .listStyle(.insetGrouped)
+            .scrollContentBackground(.hidden)
+            .contentMargins(.top, 8, for: .scrollContent)
+            .background(deckColor)
+            .scrollDismissesKeyboard(.interactively)
+            .navigationTitle("Money Groove")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
+                        Button("Export budget…", systemImage: "square.and.arrow.up") {
+                            isExporting = true
+                        }
+                        Button("Import budget…", systemImage: "square.and.arrow.down") {
+                            isImporting = true
+                        }
+                    } label: {
+                        Label("More", systemImage: "ellipsis")
+                    }
                 }
-                .fontWeight(.bold)
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") {
+                        UIApplication.shared.endEditing()
+                    }
+                    .fontWeight(.bold)
+                }
             }
+            .fileExporter(
+                isPresented: $isExporting,
+                document: JSONFile(userConfig),
+                contentType: .json,
+                defaultFilename: "money-groove.json",
+                onCompletion: { _ in }
+            )
         }
-        .onAppear() {
-            if FileManager.default.ubiquityIdentityToken == nil {
-                userConfig = previewUserConfig
-                currentDay = 6
+        .fileImporter(isPresented: $isImporting, allowedContentTypes: [.json]) { result in
+            guard case .success(let url) = result else {
+                return
+            }
+            let scoped = url.startAccessingSecurityScopedResource()
+            defer {
+                if scoped {
+                    url.stopAccessingSecurityScopedResource()
+                }
+            }
+            guard let imported = try? JSONDecoder().decode(UserConfig.self, from: Data(contentsOf: url)) else {
+                importFailed = true
+                return
+            }
+            if userConfig == UserConfig() {
+                userConfig = imported
             }
             else {
-                do {
-                    let s = NSUbiquitousKeyValueStore.default.string(forKey: "userConfig") ?? ""
-                    userConfig = try JSONDecoder().decode(UserConfig.self, from: s.data(using: .utf8)!)
-                    if let saveTargetThisMonthEndTimestamp = userConfig.saveTargetThisMonthEndTimestamp {
-                        if Date().timeIntervalSince1970 > saveTargetThisMonthEndTimestamp {
-                            userConfig.saveTargetThisMonthRaw = ""
-                            userConfig.saveTargetThisMonthEndTimestamp = nil
-                        }
+                pendingImport = imported
+            }
+        }
+        .confirmationDialog(
+            "Replace your budget with the imported one?",
+            isPresented: Binding(get: { pendingImport != nil }, set: { if !$0 { pendingImport = nil } }),
+            titleVisibility: .visible
+        ) {
+            Button("Replace budget", role: .destructive) {
+                if let pendingImport {
+                    userConfig = pendingImport
+                }
+                pendingImport = nil
+            }
+            Button("Keep current budget", role: .cancel) {
+                pendingImport = nil
+            }
+        }
+        .alert("That file isn't a Money Groove budget", isPresented: $importFailed) {
+            Button("OK") {}
+        } message: {
+            Text("Choose a file that was exported from Money Groove.")
+        }
+        .onAppear() {
+            if useDemoData {
+                userConfig = previewUserConfig
+                currentDay = 6
+                return
+            }
+            // Without an iCloud account, fall back to the copy the widget reads.
+            let cloud = FileManager.default.ubiquityIdentityToken == nil ? nil : NSUbiquitousKeyValueStore.default.string(forKey: "userConfig")
+            guard let s = cloud ?? userDefaults.string(forKey: "userConfig") else {
+                return
+            }
+            do {
+                userConfig = try JSONDecoder().decode(UserConfig.self, from: s.data(using: .utf8)!)
+                if let saveTargetThisMonthEndTimestamp = userConfig.saveTargetThisMonthEndTimestamp {
+                    if Date().timeIntervalSince1970 > saveTargetThisMonthEndTimestamp {
+                        userConfig.saveTargetThisMonthRaw = ""
+                        userConfig.saveTargetThisMonthEndTimestamp = nil
                     }
                 }
-                catch {
-                    NSLog("error loading")
-                }
+            }
+            catch {
+                NSLog("error loading")
             }
         }
         .onChange(of: userConfig, initial: false) { old, new in
@@ -181,16 +188,16 @@ struct ContentView: View {
                     let s = String(data: data, encoding: .utf8)!
                     NSUbiquitousKeyValueStore.default.set(s, forKey: "userConfig")
                     userDefaults.set(s, forKey: "userConfig")
-                    
+
                     if let _ = new.saveTargetThisMonth {
                         if new.saveTargetThisMonthEndTimestamp == nil {
                             let validIncomes = new.expectedIncomes.filter() { $0.isValid }
-                            
+
                             let startOfFinancialMonth = calculateStartOfFinancialMonth(validIncomes: validIncomes)
                             userConfig.saveTargetThisMonthEndTimestamp = Date().nextDay(startOfFinancialMonth).timeIntervalSince1970
                         }
                     }
-                    
+
                     WidgetCenter.shared.reloadAllTimelines()
                 }
             }
@@ -202,33 +209,168 @@ struct ContentView: View {
             currentDay = Date().day
         }
     }
-    
-    var test: some View {
-        HStack {
-            Text("")
-            Button(action: {
-                isImporting = true
-            }) {
-                Text("Import").foregroundColor(secondaryColor)
-            }
-            .padding(EdgeInsets(top: 5, leading: 0, bottom: 15, trailing: 0))
-            .fileImporter(
-                isPresented: $isImporting,
-                allowedContentTypes: [.json],
-                onCompletion: { result in
-                    do {
-                        switch result {
-                        case .success(let url):
-                            userConfig = try JSONDecoder().decode(UserConfig.self, from: Data(contentsOf: url))
-                        case .failure(_): break
-                        }
-                    }
-                    catch {
-                        print("import error")
-                    }
-                    isImporting = false
-            })
+}
+
+/// The part you look at every day: what should be left, and the month around it.
+struct Overview: View {
+    var expected: Expected
+    var currentDay: Int
+    @Binding var selectedIndex: Int?
+
+    var body: some View {
+        let points = expected.points
+        let todayIndex = points.first { $0.date == currentDay }?.id ?? 0
+        let index = min(selectedIndex ?? todayIndex, points.count - 1)
+        let point = points[index]
+        let isToday = index == todayIndex
+
+        VStack(alignment: .leading, spacing: 0) {
+            Text(point.benchmark.formatted())
+                .grooveNumber(size: 104)
+                .foregroundStyle(isToday ? todayColor : sleeveColor)
+                .contentTransition(.numericText(value: Double(point.benchmark)))
+                .animation(.snappy(duration: 0.2), value: point.benchmark)
+
+            Text(isToday ? "should be left today" : "should be left on the \(ordinal(point.date))")
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(sleeveColor)
+
+            Text(isToday ? todayDetail(points, todayIndex) : dayDetail(point, index - todayIndex))
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .padding(.top, 2)
+
+            MoneyGrooveChart(points: points, currentDay: currentDay, selectedIndex: $selectedIndex)
+                .frame(height: 190)
+                .padding(.top, 28)
         }
+        .accessibilityElement(children: .contain)
+    }
+
+    func todayDetail(_ points: [ExpectedPoint], _ todayIndex: Int) -> String {
+        if expected.perDay == 0 {
+            return "Your expenses and savings add up to more than your income."
+        }
+        let perDay = "\(expected.perDay.formatted()) a day"
+        if todayIndex + 1 < points.count {
+            return "\(points[todayIndex + 1].benchmark.formatted()) tomorrow, at \(perDay)"
+        }
+        return "Payday tomorrow. You have \(perDay)."
+    }
+
+    func dayDetail(_ point: ExpectedPoint, _ daysFromToday: Int) -> String {
+        func describe(_ lines: [ExpectedLine], _ verb: String) -> String? {
+            if lines.isEmpty {
+                return nil
+            }
+            let items = lines.map { "\($0.name.isEmpty ? "Unnamed" : $0.name) \($0.amount.formatted())" }
+            return "\(items.joined(separator: ", ")) \(verb)"
+        }
+        let events = [describe(point.incomes, "comes in"), describe(point.expenses, "goes out")].compactMap { $0 }
+        if !events.isEmpty {
+            return events.joined(separator: ". ")
+        }
+        let days = abs(daysFromToday)
+        let count = days == 1 ? "1 day" : "\(days) days"
+        return daysFromToday > 0 ? "in \(count)" : "\(count) ago"
+    }
+}
+
+struct GetStarted: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Start with your income")
+                .font(.title.weight(.bold))
+                .foregroundStyle(todayColor)
+            Text("Add your salary and the bills you know are coming. Money Groove then shows what should be left in your account each day.")
+                .foregroundStyle(.secondary)
+        }
+        .padding(.vertical, 24)
+    }
+}
+
+struct SectionTitle: View {
+    var title: String
+    var total: Int? = nil
+
+    var body: some View {
+        HStack {
+            Text(title)
+            Spacer()
+            if let total {
+                Text(total.formatted()).monospacedDigit()
+            }
+        }
+        .font(.headline)
+        .foregroundStyle(sleeveColor)
+        .textCase(nil)
+    }
+}
+
+struct LinesSection: View {
+    var title: String
+    var addLabel: String
+    @Binding var lines: [ExpectedLine]
+    var focusedLine: FocusState<UUID?>.Binding
+
+    var body: some View {
+        Section {
+            ForEach($lines) { $line in
+                LineRow(line: $line, focusedLine: focusedLine)
+            }
+            .onDelete { lines.remove(atOffsets: $0) }
+
+            Button {
+                let line = ExpectedLine()
+                lines.append(line)
+                // The row has to exist before it can take focus
+                DispatchQueue.main.async {
+                    focusedLine.wrappedValue = line.id
+                }
+            } label: {
+                Label(addLabel, systemImage: "plus")
+            }
+        } header: {
+            SectionTitle(title: title, total: lines.filter { $0.isValid }.reduce(0) { $0 + $1.amount })
+        }
+        .listRowBackground(platterColor)
+    }
+}
+
+struct LineRow: View {
+    @Binding var line: ExpectedLine
+    var focusedLine: FocusState<UUID?>.Binding
+
+    var body: some View {
+        // A line only counts once it has both an amount and a day, so point at
+        // whichever one is missing as soon as the line has been started.
+        let started = !(line.name.isEmpty && line.amountRaw.isEmpty && line.dateRaw.isEmpty)
+        let amountMissing = started && Int(line.amountRaw) == nil
+        let dayMissing = started && parseDate(line.dateRaw) == nil
+
+        HStack(spacing: 12) {
+            TextField("Name", text: $line.name)
+                .focused(focusedLine, equals: line.id)
+
+            TextField("", text: $line.amountRaw, prompt: Text("Amount").foregroundStyle(amountMissing ? Color.red : Color.secondary))
+                .keyboardType(.numberPad)
+                .multilineTextAlignment(.trailing)
+                .monospacedDigit()
+                .foregroundStyle(amountMissing ? Color.red : sleeveColor)
+
+            HStack(spacing: 4) {
+                Text("day")
+                    .font(.footnote)
+                    .foregroundStyle(dayMissing ? Color.red : Color.secondary)
+                TextField("", text: $line.dateRaw, prompt: Text("–").foregroundStyle(dayMissing ? Color.red : Color.secondary))
+                    .keyboardType(.numberPad)
+                    .multilineTextAlignment(.trailing)
+                    .monospacedDigit()
+                    .foregroundStyle(dayMissing ? Color.red : sleeveColor)
+                    .frame(width: 26)
+            }
+        }
+        .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
     }
 }
 
