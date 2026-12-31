@@ -88,21 +88,42 @@ struct MoneyGrooveWidgetEntryView : View {
                         .foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-            default:
-                ZStack(alignment: .topTrailing) {
+            case .systemLarge:
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(today.formatted())
+                        .grooveNumber(size: 64)
+                        .foregroundStyle(todayColor)
+                    Text("left today")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(sleeveColor)
+                    Text("\(tomorrow.formatted()) tomorrow")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
                     MoneyGrooveChart(points: points, currentDay: todaysDate)
-
-                    VStack(alignment: .trailing, spacing: 0) {
+                        .padding(.top, 16)
+                }
+            default:
+                // Numbers beside the chart rather than on top of it, so they
+                // can never cover the bars
+                HStack(alignment: .top, spacing: 14) {
+                    VStack(alignment: .leading, spacing: 0) {
                         Text(today.formatted())
                             .grooveNumber(size: 44)
                             .foregroundStyle(todayColor)
                         Text("left today")
                             .font(.footnote.weight(.semibold))
                             .foregroundStyle(sleeveColor)
-                        Text("\(tomorrow.formatted()) tomorrow")
+                        Spacer(minLength: 0)
+                        Text(tomorrow.formatted())
+                            .grooveNumber(size: 26)
+                            .foregroundStyle(secondaryColor)
+                        Text("tomorrow")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
+                    .fixedSize(horizontal: true, vertical: false)
+
+                    MoneyGrooveChart(points: points, currentDay: todaysDate)
                 }
             }
         }

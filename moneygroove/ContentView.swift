@@ -67,7 +67,7 @@ struct ContentView: View {
                         TextField(
                             "",
                             text: $userConfig.saveTargetThisMonthRaw ?? "",
-                            prompt: Text("\(userConfig.saveTarget)")
+                            prompt: Text(String(userConfig.saveTarget))
                         )
                         .keyboardType(.numberPad)
                         .multilineTextAlignment(.trailing)
