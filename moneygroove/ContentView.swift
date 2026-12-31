@@ -22,7 +22,7 @@ struct ContentView: View {
                 let points = buildExpectedPoints(userConfig)
                 MoneyGrooveChart(points: points, currentDay: currentDay)
                                 
-                let id = points.filter { $0.date == currentDay }[0].id
+                let id = points.first { $0.date == currentDay }?.id
                 
                 ScrollViewReader { proxy in
                     ScrollView (.horizontal) {
@@ -39,7 +39,9 @@ struct ContentView: View {
                         }
                     }
                     .onAppear() {
-                        proxy.scrollTo(id, anchor: .center)
+                        if let id {
+                            proxy.scrollTo(id, anchor: .center)
+                        }
                     }
                 }
                 

@@ -36,16 +36,14 @@ struct ExpectedPoint: Identifiable {
     var benchmark: Int
 }
 
-func previousMonthLength() -> Int {
-    let now = Date()
+func previousMonthLength(_ now: Date = Date()) -> Int {
     let calendar = Calendar.current
     let previousMonth = calendar.date(byAdding: .month, value: -1, to: now)!
     let range = calendar.range(of: .day, in: .month, for: previousMonth)!
     return range.count
 }
 
-func currentMonthLength() -> Int {
-    let now = Date()
+func currentMonthLength(_ now: Date = Date()) -> Int {
     let calendar = Calendar.current
     let range = calendar.range(of: .day, in: .month, for: now)!
     return range.count
@@ -60,7 +58,7 @@ func calculateStartOfFinancialMonth(validIncomes: [ExpectedLine]) -> Int {
     }
 }
 
-func buildExpectedPoints(_ d: UserConfig) -> [ExpectedPoint] {
+func buildExpectedPoints(_ d: UserConfig, now: Date = Date()) -> [ExpectedPoint] {
     let validIncomes = d.expectedIncomes.filter() { $0.isValid }
     let validExpenses = d.expectedExpenses.filter() { $0.isValid }
     
@@ -75,24 +73,34 @@ func buildExpectedPoints(_ d: UserConfig) -> [ExpectedPoint] {
 
     let sumIncome = validIncomes.reduce(0) { $0 + $1.amount }
     let sumExpenses = validExpenses.reduce(0) { $0 + $1.amount } + extraExpense
-    let endOfMonth = Date().day <= startOfFinancialMonth ? previousMonthLength() : currentMonthLength()
+    // Length of the calendar month that the current financial month started in
+    let startedThisMonth = now.day >= startOfFinancialMonth
+    let endOfMonth = startedThisMonth ? currentMonthLength(now) : previousMonthLength(now)
     let afterExpectedExpenses = sumIncome - sumExpenses - saveTarget
     let perDay = max(Double(afterExpectedExpenses) / Double(endOfMonth), 0)
     
-    let daysLeftOnLastFinancialMonth = -(previousMonthLength() - startOfFinancialMonth)
-        
+    // If the start day doesn't exist in that month (e.g. the 30th in February),
+    // the financial month starts on the 1st of the next one.
     var dates = [Int]()
-    for x in daysLeftOnLastFinancialMonth...(startOfFinancialMonth - 1) {
-        if x <= 0 {
-            dates.append(previousMonthLength() + x)
-        } else {
-            dates.append(x)
-        }
+    if startOfFinancialMonth <= endOfMonth {
+        dates += startOfFinancialMonth...endOfMonth
     }
+    let nextMonth = Calendar.current.date(byAdding: .month, value: 1, to: now)!
+    let lengthOfSecondMonth = currentMonthLength(startedThisMonth ? nextMonth : now)
+    dates += 1..<min(startOfFinancialMonth, lengthOfSecondMonth + 1)
     
     func passedDate(_ x: Int, _ i: Int) -> Bool {
-        let cappedX = min(x, endOfMonth)
-        return dates.firstIndex(of: cappedX)! <= i
+        if x >= startOfFinancialMonth && startOfFinancialMonth > endOfMonth {
+            return true
+        }
+        var cappedX = x >= startOfFinancialMonth ? min(x, endOfMonth) : x
+        while cappedX >= 0 {
+            if let x = dates.firstIndex(of: cappedX) {
+                return x <= i
+            }
+            cappedX -= 1
+        }
+        return false
     }
     
     var expectedPoints = [ExpectedPoint]()

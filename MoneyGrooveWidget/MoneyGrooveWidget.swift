@@ -43,12 +43,12 @@ struct MoneyGrooveWidgetEntryView : View {
     var body: some View {
         if let userConfig = entry.userConfig {
             ZStack {
-                let points = buildExpectedPoints(userConfig)
+                let points = buildExpectedPoints(userConfig, now: entry.date)
                 let today = entry.date
                 let todaysDate = today.day
                 let tomorrowsDate = today.dayTomorrow
-                let expectedToday = (points.filter() { $0.date == todaysDate })[0]
-                let expectedTomorrow = (points.filter() { $0.date == tomorrowsDate })[0]
+                let expectedToday = points.first { $0.date == todaysDate } ?? points[0]
+                let expectedTomorrow = points.first { $0.date == tomorrowsDate } ?? points[0]
 
                 switch family {
                 case .systemSmall:
